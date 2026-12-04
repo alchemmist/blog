@@ -12,6 +12,25 @@ WORKDIR /src
 COPY --from=builder /src/public ./public
 RUN npx -y pagefind@1.5.2 --site public --output-subdir _pagefind --force-language all
 
+# Keep each upload comfortably below the registry proxy request deadline.
+# Buckets depend only on relative path so unchanged assets keep their layer.
+RUN node -e 'const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"); function split(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory()){split(f);continue}const rel=path.relative("public",f),id=crypto.createHash("sha256").update(rel).digest("hex")[0],dst=path.join("/layers",id,rel);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.renameSync(f,dst)}}split("public")'
+
 FROM nginx:1.31-alpine
-COPY --from=pagefind /src/public /usr/share/nginx/html
+COPY --from=pagefind /layers/0/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/1/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/2/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/3/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/4/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/5/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/6/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/7/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/8/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/9/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/a/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/b/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/c/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/d/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/e/ /usr/share/nginx/html/
+COPY --from=pagefind /layers/f/ /usr/share/nginx/html/
 COPY nginx.conf /etc/nginx/conf.d/default.conf
