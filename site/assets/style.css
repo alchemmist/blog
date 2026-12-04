@@ -1948,6 +1948,10 @@ body .hc-content {--hc-font-ui:"CourierCyr",monospace;}
 
 article > hr {background-color:#eee;border:none;height:2px;width:100%;}
 
+img.medium-zoom-image--opened.zoom-returning {
+  transition: transform .3s cubic-bezier(.2,0,.2,1), translate .3s cubic-bezier(.2,0,.2,1) !important;
+}
+
 /* Medium Zoom completes its lifecycle on transform transitionend. */
 @media (prefers-reduced-motion: reduce) {
   img.hc-zoom-image.medium-zoom-image--opened { transition: transform 1ms !important; }

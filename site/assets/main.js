@@ -443,39 +443,42 @@ if (typoBtn) {
   });
 }
 
-// Medium Zoom positions its clone in document coordinates. Native scrolling
-// can carry it off screen before its delayed close even starts. Consume only
-// the dismiss gesture; leave the normal transform/overlay transitions intact.
+// Keep the enlarged clone anchored to the viewport while the original scrolls.
+// On close, animate the offset back to zero alongside Medium Zoom's transform:
+// both clones then land at the original's current document position.
 document.addEventListener('medium-zoom:open', (event) => {
   const image = event.target;
   const zoom = event.detail.zoom;
-  const listeners = new AbortController();
-  const options = { passive: false, signal: listeners.signal };
-  let dy = 0, touchY = null, opened = false, closing = false;
-  function dismiss() {
-    if (opened && !closing && Math.abs(dy) > zoom.getOptions().scrollOffset) {
-      closing = true;
-      zoom.close();
-    }
+  const originY = window.scrollY;
+  const threshold = zoom.getOptions().scrollOffset;
+  let opened = false;
+  let closing = false;
+  // Use actual page displacement, without the library's delayed close timer.
+  zoom.update({ scrollOffset: Infinity });
+  function followScroll() {
+    if (closing) return;
+    const offset = window.scrollY - originY;
+    document.querySelectorAll('body > .medium-zoom-image--opened').forEach(clone => {
+      clone.style.translate = `0 ${offset}px`;
+    });
+    if (opened && Math.abs(offset) > threshold) zoom.close();
   }
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || !e.cancelable) return;
-    e.preventDefault();
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-    dy += e.deltaY * unit;
-    dismiss();
-  }, options);
-  window.addEventListener('touchstart', (e) => {
-    touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
-  }, { passive: true, signal: listeners.signal });
-  window.addEventListener('touchmove', (e) => {
-    if (touchY === null || e.touches.length !== 1 || !e.cancelable) return;
-    e.preventDefault();
-    const y = e.touches[0].clientY;
-    dy += touchY - y;
-    touchY = y;
-    dismiss();
-  }, options);
-  image.addEventListener('medium-zoom:opened', () => { opened = true; dismiss(); }, { once: true });
-  image.addEventListener('medium-zoom:closed', () => listeners.abort(), { once: true });
+  window.addEventListener('scroll', followScroll, { passive: true });
+  image.addEventListener('medium-zoom:opened', () => {
+    opened = true;
+    followScroll();
+  }, { once: true });
+  image.addEventListener('medium-zoom:close', () => {
+    closing = true;
+    window.removeEventListener('scroll', followScroll);
+    document.querySelectorAll('body > .medium-zoom-image--opened').forEach(clone => {
+      // Commit the last scroll compensation before starting its return.
+      getComputedStyle(clone).translate;
+      clone.classList.add('zoom-returning');
+      clone.style.translate = '0 0';
+    });
+  }, { once: true });
+  image.addEventListener('medium-zoom:closed', () => {
+    zoom.update({ scrollOffset: threshold });
+  }, { once: true });
 }, true);
