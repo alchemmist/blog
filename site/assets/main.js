@@ -442,3 +442,40 @@ if (typoBtn) {
     if (!typoBtn.contains(e.target)) typoBtn.style.display = "none";
   });
 }
+
+// Medium Zoom positions its clone in document coordinates. Native scrolling
+// can carry it off screen before its delayed close even starts. Consume only
+// the dismiss gesture; leave the normal transform/overlay transitions intact.
+document.addEventListener('medium-zoom:open', (event) => {
+  const image = event.target;
+  const zoom = event.detail.zoom;
+  const listeners = new AbortController();
+  const options = { passive: false, signal: listeners.signal };
+  let dy = 0, touchY = null, opened = false, closing = false;
+  function dismiss() {
+    if (opened && !closing && Math.abs(dy) > zoom.getOptions().scrollOffset) {
+      closing = true;
+      zoom.close();
+    }
+  }
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || !e.cancelable) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    dy += e.deltaY * unit;
+    dismiss();
+  }, options);
+  window.addEventListener('touchstart', (e) => {
+    touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true, signal: listeners.signal });
+  window.addEventListener('touchmove', (e) => {
+    if (touchY === null || e.touches.length !== 1 || !e.cancelable) return;
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    dy += touchY - y;
+    touchY = y;
+    dismiss();
+  }, options);
+  image.addEventListener('medium-zoom:opened', () => { opened = true; dismiss(); }, { once: true });
+  image.addEventListener('medium-zoom:closed', () => listeners.abort(), { once: true });
+}, true);
