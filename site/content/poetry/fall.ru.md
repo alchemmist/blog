@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/fall.png)
+![|300](/images/fall.png)
 
 внутри  тьма
 что молчит обычно

@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/infirmity.png)
+![|300](/images/infirmity.png)
 
 героям ангелы слагали песни
 о славе подвигов сиих 

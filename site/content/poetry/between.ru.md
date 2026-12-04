@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/between-1.png)
+![|300](/images/between-1.png)
 
 есть земля и есть небо, а между
 между ними зияет весна

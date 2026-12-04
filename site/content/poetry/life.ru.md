@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|450](/images/lfe.png)
+![|300](/images/lfe.png)
 
 терпеть и мреть, 
 потеть, стареть

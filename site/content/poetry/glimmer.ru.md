@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|450](/images/problesk.png)
+![|300](/images/problesk.png)
 
 Мы тонем в текстах, но нет слов.
 Живем в надежде на божков.

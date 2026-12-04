@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/despair.png)
+![|300](/images/despair.png)
 
 рождался я как мудрое дитя
 а умирать буду как одуревший старец.

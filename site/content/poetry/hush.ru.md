@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|500](/images/hush.png)
+![|300](/images/hush.png)
 
 распахнуты глаза стали чуть шире
 иль это просто гриб очередной

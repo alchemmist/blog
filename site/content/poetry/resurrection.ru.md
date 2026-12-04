@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/sunday.png)
+![|300](/images/sunday.png)
 
 Детьми мы были, но пока не стали
 Смиренно воскресенья ждем…

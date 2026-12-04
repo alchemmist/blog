@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|390](/images/heart.png)
+![|300](/images/heart.png)
 
 я принес тебе сердце из золота 
 внутри, правда, чуть подгнило

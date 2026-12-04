@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|350](/images/cherry.png)
+![|300](/images/cherry.png)
 
 старая дикая вишня
 уже отцвела

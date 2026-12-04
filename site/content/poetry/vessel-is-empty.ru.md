@@ -10,7 +10,7 @@ extra:
     status: finidhed
 ---
 
-![|400](/images/verse.png)
+![|300](/images/verse.png)
 
 смело бросать в огонь свою судьбу
 так согревать надежду на субъектность

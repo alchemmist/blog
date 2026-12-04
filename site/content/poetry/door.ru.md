@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/door.png)
+![|300](/images/door.png)
 
 однажды протрезвеет ум
 отпустит дух больной похмелье

@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/kintsugi.png)
+![|300](/images/kintsugi.png)
 
 тумань, туман, мой разум агрессивней
 я все равно уже давно не тот

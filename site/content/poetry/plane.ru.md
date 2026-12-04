@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|380](/images/plane.png)
+![|300](/images/plane.png)
 
 мне статистическая значимость поет 
 о социальном сдвиге и бурлении

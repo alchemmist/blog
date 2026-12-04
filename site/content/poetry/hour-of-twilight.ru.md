@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/twilight.png)
+![|300](/images/twilight.png)
 
 на изумрудном моховом болоте
 час сумарочи стоит бессменно.

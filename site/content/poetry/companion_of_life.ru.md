@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/companion_of_life.png)
+![|300](/images/companion_of_life.png)
 
 цикличность бытия уже не данность,
 а любование промыслом богов

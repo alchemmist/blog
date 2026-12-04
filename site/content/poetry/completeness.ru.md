@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|450](/images/bodhisattva-2.png)
+![|300](/images/bodhisattva-2.png)
 
 дух искупаем в море грез 
 и покрестим в реках из слез

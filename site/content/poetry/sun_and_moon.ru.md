@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/sun_and_moon.png)
+![|300](/images/sun_and_moon.png)
 
 рассеивать лунарность фотовспышкой,
 глушить солярность чернотой

@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|380](/images/char.png)
+![|300](/images/char.png)
 
 блаженно бытие во знаках,
 но к истине им не взойти.

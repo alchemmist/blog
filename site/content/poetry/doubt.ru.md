@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/doubt.png)
+![|300](/images/doubt.png)
 
 прорежит пустоту в который раз
 уже не праздный голос вопрошания

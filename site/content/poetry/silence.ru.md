@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|400](/images/silence.png)
+![|300](/images/silence.png)
 
 маркетинг чувств не терпит тишины
 об этом знали лишь бараш и горы.

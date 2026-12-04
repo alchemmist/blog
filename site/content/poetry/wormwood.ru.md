@@ -10,7 +10,7 @@ extra:
     status: finished
 ---
 
-![|390](/images/wormwood.png)
+![|300](/images/wormwood.png)
 
 тесны врата, но Царствие внутри.
 ища себя, других на суд не выноси.
