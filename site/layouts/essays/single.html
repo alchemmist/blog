@@ -1,5 +1,5 @@
 {{ define "main" }}
-<main class="base-container essay-container">
+<main class="base-container essay-container{{ if .Params.preserve_line_breaks }} preserve-line-breaks{{ end }}">
   <article>
     <h1 data-pagefind-meta="title">{{ .Title }} {{ partial "allLanguages.html" . }}</h1>
     <p class="article-date"><em>{{ .Date.Format "2006-01-02" }}</em></p>

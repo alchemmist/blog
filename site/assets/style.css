@@ -451,6 +451,10 @@ article {
   margin: 0.5em 0;
 }
 
+.essay-container.preserve-line-breaks .hc-content p {
+  white-space: pre-line;
+}
+
 /* ===== Blockquote ===== */
 
 /* ===== Responsive (Base) ===== */
