@@ -19,3 +19,16 @@ the current snapshot live. Replicas may temporarily serve different revisions.
 changes to the runtime workflow, Dockerfile.blog, nginx.conf or sync-site.sh,
 or on manual dispatch. If superseded during deployment, dispatch on latest main.
 The `/tree` override still comes from the cluster ConfigMap.
+
+## Checking publication latency
+
+Compare the source push time with the end of `Publish static tree`, then with
+both timestamped `Serving <source SHA>` log entries. A single public request
+can hit either replica. The first run populates the Hugo resource cache;
+a cold pod also downloads the whole public snapshot, not only the delta.
+
+```sh
+curl -fsS https://alchemmist.xyz/revision.txt
+kubectl -n blog logs -l app.kubernetes.io/name=blog --prefix --timestamps \
+  --tail=200 | grep -E 'Serving |Site sync failed'
+```
