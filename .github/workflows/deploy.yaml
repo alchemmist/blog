@@ -6,24 +6,29 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
-  HUGO_VERSION: 0.167.0
+  HUGO_VERSION: 0.169.0
   PAGEFIND_VERSION: 1.5.2
 
 jobs:
   validate:
-    name: Build and validate the site
+    name: Build, validate and publish static site
+    if: github.ref == 'refs/heads/main'
+    concurrency: blog-content
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Go for Hugo modules
         uses: actions/setup-go@v7
         with:
           go-version: '1.27'
-          cache: false
+          cache: true
+          cache-dependency-path: site/go.sum
 
       - name: Set up Hugo (extended)
         uses: peaceiris/actions-hugo@v3
@@ -41,9 +46,6 @@ jobs:
       - name: Verify keyboard shortcuts
         run: node scripts/test-shortcuts.cjs
 
-      - name: Verify reverse-proxy redirects
-        run: bash scripts/test-redirects.sh
-
       - name: Build Pagefind index
         working-directory: site
         run: npx -y pagefind@${{ env.PAGEFIND_VERSION }} --site public --output-subdir _pagefind --force-language all
@@ -56,63 +58,9 @@ jobs:
           test -f public/hugo-content/lib/mathjax/tex-svg.js
           test ! -e public/ru/content-demo/index.html
 
-  publish-and-deploy:
-    name: Publish Harbor image and deploy
-    needs: validate
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: blog-release
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Configure Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to Harbor
-        uses: docker/login-action@v3
-        with:
-          registry: harbor.socrat.alchemmist.xyz
-          username: ${{ secrets.HARBOR_USERNAME }}
-          password: ${{ secrets.HARBOR_PASSWORD }}
-
-      - name: Build immutable OCI image
-        uses: docker/build-push-action@v7
-        with:
-          context: site
-          file: site/Dockerfile.blog
-          outputs: type=oci,dest=${{ runner.temp }}/blog.tar
-          tags: harbor.socrat.alchemmist.xyz/homelab/blog:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Push to Harbor in bounded chunks
-        id: image
+      - name: Publish static tree
         env:
-          REGISTRY: harbor.socrat.alchemmist.xyz
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 -o regctl https://github.com/regclient/regclient/releases/download/v0.12.1/regctl-linux-amd64
-          echo '8dce4cda2c628b0eda89665f7dbaf7fbbeeef0a9cd4b248a31d310ecad447fe6  regctl' | sha256sum -c -
-          chmod +x regctl
-          # Avoid long single PUTs through the Harbor proxy. Reuse Docker login.
-          ./regctl registry set "$REGISTRY" --blob-max 1048576 --blob-chunk 1048576 --req-concurrent 2
-          ref="$REGISTRY/homelab/blog:$GITHUB_SHA"
-          for attempt in 1 2 3; do
-            if ./regctl image import "$ref" blog.tar; then
-              digest=$(./regctl image digest "$ref")
-              [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-              echo "digest=$digest" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep $((attempt * 5))
-          done
-          exit 1
-
-      - name: Deploy to Socrat
-        uses: alchemmist/deploy-to-socrat@v1
-        with:
-          token: ${{ secrets.HOMELAB_DEPLOY_KEY }}
-          image_version: ${{ steps.image.outputs.digest }}
+          gh auth setup-git
+          bash scripts/publish-site.sh

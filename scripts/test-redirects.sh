@@ -18,7 +18,7 @@ done
 chmod -R a+rX "$fixture"
 container="$(docker run -d -p 127.0.0.1::8080 \
   -v "$root/site/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
-  -v "$fixture:/usr/share/nginx/html:ro" nginx:1.27-alpine)"
+  -v "$fixture:/var/cache/nginx/current:ro" nginx:1.27-alpine)"
 port="$(docker port "$container" 8080/tcp | head -1 | sed 's/.*://')"
 for attempt in {1..30}; do
   if curl -fsS "http://127.0.0.1:$port/articles/" >/dev/null 2>&1; then break; fi
