@@ -36,6 +36,14 @@ jobs:
           hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
 
+      - name: Restore Hugo image processing cache
+        uses: actions/cache@v6
+        with:
+          path: site/resources/_gen
+          key: hugo-${{ env.HUGO_VERSION }}-${{ hashFiles('site/assets/**', 'site/static/images/**', 'site/go.sum') }}
+          restore-keys: |
+            hugo-${{ env.HUGO_VERSION }}-
+
       - name: Build with Hugo
         working-directory: site
         run: hugo --minify --gc
