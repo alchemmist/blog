@@ -1,0 +1,536 @@
+<!doctype html><html lang=ru><head><meta charset=UTF-8><link href=https://umami.alchemmist.xyz rel=preconnect crossorigin><link href=https://cdn.jsdelivr.net rel=preconnect crossorigin><script src=https://alchemmist.xyz/umami.min.8e986477a0c6c4bfcfa2c669e49c23b840df6e118285a6a06f7bfa300dc00540.js data-website-id=10c310bd-96d9-4521-a366-c7ff4a78bce4 integrity="sha256-jphkd6DGxL/PosZp5JwjuEDfbhGChaagb3v6MA3ABUA=" defer></script><script src=https://alchemmist.xyz/main.min.843f372d1b3d9dbfadf136b3c797051c334afadf9da856ad0a066801c6870c3e.js integrity="sha256-hD83LRs9nb+t8Tazx5cFHDNK+t+dqFatCgZoAcaHDD4=" defer></script><link rel=preload href=/assets/fonts/couriercyrps.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/assets/fonts/couriercyrps_bold.woff2 as=font type=font/woff2 crossorigin><title>Типизация в Python — personal blog of Anton Grishin</title><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="В этой статье рассматриваются два ключевых вопроса. Зачем использовать типизацию в языке Python, который позволяет писать без неё? И как писать …"><meta name=author content="alchemmist"><link rel=canonical href=https://alchemmist.xyz/ru/articles/typing-python/><meta property="og:title" content="Типизация в Python - alchemmist"><meta property="og:description" content="
+        В этой статье рассматриваются два ключевых вопроса. Зачем использовать типизацию в языке Python, который позволяет писать без неё? И как писать …
+      "><meta property="og:logo" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBjbGlwLXBhdGg9InVybCgjYSkiPjxwYXRoIGQ9Ik02My4zMTggNDcyLjU5NGMtMTkuNjc1LS4zNTItNjAuNTI2IDIyLjcwMi02My4yNC0yMy4wMTUtMi4xNC0zNi4wMzYgMzguNjg1LTI0LjQzNyA2My4wNDQtMjkuNTUyIDE2LjctMy41MDkgNDUuNTg3LTEwLjI5NCA0Ni4zNy0xNy45MjcgMy44MjMtMzcuNjAxIDMwLjEtNzguNTgzLTYuMjc2LTExMy40OTctMTkuMjQ0LTE4LjQ3NS00MS45MzQtMzMuNTgzLTU5LjY5LTUzLjI1OC02LjIyNC02Ljg4OS01LjM2My0yMy45ODEtMS42OTctMzQuMjQ5IDEuNTkyLTQuNDYyIDE4LjQxLTMuNzMyIDI4LjM3OC00Ljc3NSAyLjMyMi0uMjQ4IDUuMDc1IDEuNjQ0IDcuMzIgMy4wNCAyMi40MDEgMTQuMDUxIDUxLjExOCA0NC43MzggNjUuODA5IDM5LjAzNyAzNS41OTMtMTMuNzc4IDY1LjU2Mi00My4zNjkgOTUuNTQ0LTY5LjIyOSA2LjM0MS01LjQ2NiA1Ljk2My0yMi44NzEgMy4zOC0zMy40OTItMy4wNTMtMTIuNTY0LTE0LjE4My0yMy4xMTktMTcuMzUzLTM1LjY4NC0yLjE3OS04LjYyNCAxLjk5Ni0xOS43OCA2LjIyMy0yOC4zNzcuOTI3LTEuODkyIDE2LjE5Mi0uMTgzIDIxLjMyIDQuMDk3IDE2LjMzNSAxMy42MiAyOS4wOTUgMzIuNDIyIDQ2LjkxNyA0My4wNjggMTQuMjIyIDguNDY4IDM1LjAxOSAxMi45NTYgNTAuNTQ1IDkuMjkgNy44OC0xLjg2NiAxMi44NTEtMjUuMjg2IDE1LjA1Ni0zOS41OTggMi44MTgtMTguMzA1LS40OTYtMzcuNjQxIDIuOTQ5LTU1Ljc1IDEuNTI2LTguMDEyIDEzLjYwOC0xOS45NzYgMjAuMTQ1LTE5LjUyIDcuNzExLjUzNiAxOC4zNDQgMTEuNDE3IDIxLjA0NSAxOS45MjQgNC43MzYgMTQuOTY1IDUuOTg4IDMxLjU2IDUuODk3IDQ3LjQ2NS0uMjA5IDM4LjAyIDE2LjU1NyA1Ny4zMDMgNTQuODUgNjUuNzMyIDM1LjA4NCA3LjcxMSA2MC40NDggOC40MDIgNzcuODUzLTI5LjUyNiA5Ljc1OS0yMS4yOCAyNi42NDItMzkuODk4IDQyLjk5LTU3LjE4NiA1LjQ0MS01Ljc1MyAyMS41NDEtNy44NTQgMjguNDE3LTMuOTY2IDYuMzggMy42MTQgMTIuMDU2IDE5LjYyMyA5LjE4NSAyNi40MzQtMTEuMzUxIDI2Ljg2NC0yNy41NDIgNTEuNjUzLTM5LjExNSA3OC40MzktNS41MzIgMTIuNzk5LTExLjUzNCAzMy4xMjctNS40OTMgNDEuNjk5IDE2LjMwOSAyMy4wOTMgMzEuOTc5IDEuODc5IDQ2LjQ0OC03LjgwMiAyMi4xNjctMTQuODA5IDQzLjQ0Ny0zMC45ODcgNjYuMTc1LTQ0LjgwNCA1LjM2Mi0zLjI3NSAxOS42ODgtMi4xMDEgMjEuNzExIDEuNTUyIDQuMzU3IDcuODgxIDcuODU0IDIxLjYzMyAzLjc5NiAyNy43NzgtMTEuNTczIDE3LjU0OC0yNi4yNjQgMzMuMzM1LTQxLjMyIDQ4LjE5Ni0xNC45NzggMTQuODA5LTQ0LjAwOCAyNi40MjEtNDUuNTQ4IDQxLjU5NC0zLjY3OSAzNi4xOTMgNC4wODQgNzMuODYgMTAuNDEyIDExMC4zNzkuODIyIDQuNzIzIDIwLjgxIDkuNjE2IDMxLjI4NyA4LjUwNyAzMS43MTgtMy4zNCA2My4wMTgtMTEuNTczIDk0Ljc0OS0xMy41NTYgOS42NTQtLjYgMjcuMzIgMTEuODYgMjguNDU1IDIwLjExOSAxLjMxOCA5LjUzNy05LjkwMiAyOC40My0xOC41NzkgMzAuMzg3LTM1Ljk4NCA4LjExNS03My4wNTEgMTUuMDA0LTEwOS43MzkgMTUuMDk1LTIyLjU5OC4wNjYtMzkuMjQ2IDMuMjM2LTM5LjMxMiAyNS41MjEtLjAyNiAxMC4yNDIgMTUuMjI2IDI0LjQxMSAyNi44MTIgMjkuOTk1IDIyLjE1NCAxMC42MzMgNjUuNzQ1IDMuNjUzIDU2LjcwMyA0MC4wNjgtOS43OTggMzkuNTA3LTQ4Ljg2MSAxNy40ODMtNzUuODY5IDEzLjYzNC0yNC44ODEtMy41NDktNDYuMi00LjU0LTY1LjA2NiAxNy43MzEtMTkuMzQ5IDIyLjg1OS0yMi42NzYgNDAuMDk0IDQuMDQ0IDU4LjgzIDE3LjQzMSAxMi4yMjUgMzUuMTUgMjUuMjcyIDQ4LjY1MyA0MS4zNzIgNi42NjcgNy45NDYgOS41MTIgMjguMDEzIDQuMTc1IDM0LjczMi01LjkyMyA3LjQ1LTI2LjQ4NSAxMS44Ni0zNC44MDkgNy4xNzYtMjUuMjczLTE0LjE5NS00OS4zNDUtMzEuNjI2LTcwLjcyOS01MS4yMzYtMTcuNjE0LTE2LjE1My0zMi42MzEtMjMuNDA3LTU2LjY2NC0xMy43OTEtMjcuODgyIDExLjE2OC0yMy4yODkgMzEuNjY1LTIxLjMwNiA1My4wMzcgMi4yMDUgMjMuNjkzIDUuNjQ5IDQ3LjUzIDQuNjg0IDcxLjE0Ni0uMjg3IDYuOTY3LTEzLjIzIDE4LjA4My0yMS4xNjIgMTguODAxLTguMDI1Ljc0My0yMC44MTEtNy4wODUtMjQuNjg2LTE0LjY1Mi01Ljc4LTExLjI2LTQuNTkyLTI1Ljg3My04LjE1NC0zOC41NjgtNy41MDItMjYuNzA3IDE1LjgyNi02Ny4xMDEtMzcuMzU0LTczLjYyNS00Ny45NzUtNS44ODQtNDkuODAxIDI3LjcxMi01OC45MDggNTcuODM4LTMuMDE0IDkuOTk0LTYuNTUgMjAuNjI4LTEyLjkzIDI4LjQ5NS00LjAzMiA0Ljk3MS0xNC40MDQgOC4zMjQtMjAuNzA2IDYuOTE1LTYuMDkzLTEuMzU3LTE1LjE0OC05LjgxMS0xNS4wNTYtMTUuMDE3LjM1Mi0yMS4wNDUgNC44MjctNDIuMDEyIDUuNjEtNjMuMDk2LjU0OC0xNC42NzggMi41OTYtMzMuMzIzLTUuMDM2LTQzLjM1Ni0xMi40OTktMTYuNDY1LTMxLjM5Mi0zNS44MDEtNDkuMzMyLTM3Ljc0NS0xMi44MjUtMS4zODMtMjguODA4IDIzLjQwNi00Mi44MiAzNy4xMTktOS40OTkgOS4zMTYtMTYuNjIyIDIxLjc2My0yNy40MjUgMjguNzgyLTcuNTY4IDQuOTE5LTI1LjIzNCA3LjQyNC0yOC4zNjUgMy4zNC02Ljc5OC04Ljg4NS0xMi43MzQtMjQuOTcyLTkuMDE2LTM0LjAwMSA3Ljk3Mi0xOS4zNzUgMjAuNzk4LTM3LjM2NyAzNC4zNDEtNTMuNjg5IDIwLjA3OS0yNC4xODkgMzMuOTM1LTQ2LjEwOSAxMi4yMjUtNzguMDM1LTIwLjQwNi0zMC4wNDgtMTguMjc5LTMxLjQ4My04MC43NjItMjQuNzl6bTUxNC40NzYtMTAyLjcwN2MtLjE3LTY0LjI0NC0xNi44ODMtOTYuMDQtNTcuOTA0LTEzMy43NzMtNzEuMDAyLTY1LjM0LTIyMC45OC00My41NjQtMjgxLjExNCAzLjEzMi01OS41MDggNDYuMjI2LTc1LjAzNCAxMzEuMDA2LTQzLjMzIDIxMS40OTQgMzcuMDY3IDk0LjE0OSAxMTIuMDYzIDE1MS4yODIgMTkwLjExMSAxNDQuNjkzIDcuOTQ1LS42NzggMTUuODY1LTIuMDg3IDIzLjY4LTMuNzMxIDEwNC4zMjUtMjIuMDI0IDE2OC44NTctMTA3LjAxMyAxNjguNTU3LTIyMS44MTV6IiBmaWxsPSIjMDAwIi8+PC9nPjxkZWZzPjxjbGlwUGF0aCBpZD0iYSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg4MDB2ODAwSDB6Ii8+PC9jbGlwUGF0aD48L2RlZnM+PC9zdmc+Cg=="><meta property="og:image" content="https://alchemmist.xyz/og/bg_hu_b00d2d8088b9f972.png"><meta property="og:image:type" content="image/png"><meta property="og:url" content="https://alchemmist.xyz/ru/articles/typing-python/"><meta property="og:type" content="article"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Типизация в Python - alchemmist"><meta name=twitter:description content="
+        В этой статье рассматриваются два ключевых вопроса. Зачем использовать типизацию в языке Python, который позволяет писать без неё? И как писать типизированный код на Python правильно? Постараемся быстро познакомиться со всеми необходимыми инструментами, чтобы после прочтения вы уже могли начать писать свои программы типизированными, ведь это совсем не сложно!
+      "><meta name=twitter:image content="https://alchemmist.xyz/og/bg_hu_b00d2d8088b9f972.png"><meta name=twitter:site content="@alchemmist_blog"><link rel=preload href=/hugo-content/fonts/cmu.serif-roman.7b78810e9e0c44d1088e837c8efba0a8e58f46330b93bf3dd49e86ae1d2f6c47.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/hugo-content/fonts/JetBrainsMono-Regular.4c2c9a3c860551a0ed869ede22f5463d835515324d358437c54335483877b53c.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=/hugo-content/content.min.b27399bef7297e69096cbef2e940c3b46c565c199752cc639fc23c2d50885a63.css integrity="sha256-snOZvvcpfmkJbL7y6UDDtGxWXBmXUsxjn8I8LVCIWmM="><link rel=stylesheet href=https://alchemmist.xyz/style.min.4f6a0d20c2c058ca856afde6fd60d1c3ca69fbba88787b0c3a057a1c57062e0b.css integrity="sha256-T2oNIMLAWMqFav3m/WDRw8pp+7qIeHsMOgV6HFcGLgs="><link rel=icon href=/favicon.ico type=image/x-icon sizes="16x16 32x32 48x48"><link href=/_pagefind/pagefind-ui.css rel=stylesheet media=print onload='this.media="all"'><script src=/_pagefind/pagefind-ui.js defer></script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"alchemmist","url":"https://alchemmist.xyz/"},"dateModified":"2026-02-11T16:02:00+03:00","datePublished":"2026-02-11T16:02:00+03:00","description":"В этой статье рассматриваются два ключевых вопроса. Зачем использовать типизацию в языке Python, который позволяет писать без неё? И как писать типизированный код на Python правильно? Постараемся быстро познакомиться со всеми необходимыми инструментами, чтобы после прочтения вы уже могли начать писать свои программы типизированными, ведь это совсем не сложно!","headline":"Типизация в Python","image":"https://alchemmist.xyz/og/bg_hu_b00d2d8088b9f972.png","inLanguage":"ru","mainEntityOfPage":{"@id":"https://alchemmist.xyz/ru/articles/typing-python/","@type":"WebPage"},"publisher":{"@type":"Person","name":"alchemmist","url":"https://alchemmist.xyz/"},"url":"https://alchemmist.xyz/ru/articles/typing-python/"}</script><meta data-pagefind-filter=Language[lang] lang=Русский><meta name=keywords content="python,eosp"><script>window.remark_config={host:"https://remark42.alchemmist.xyz",site_id:"alchemmist",components:["embed"],no_footer:!0,simpe_view:!0}</script><script src=https://remark42.alchemmist.xyz/web/embed.js defer></script></head><body><span data-pagefind-meta=image[data-src] data-src=/og/bg_hu_b00d2d8088b9f972.png></span>
+<span data-pagefind-meta=image_alt[data-alt] data-alt="Типизация в Python"></span>
+<button id=report-typo>Report</button><div id=shortcut-overlay></div><div id=shortcut-modal><h3>Keyboard Shortcuts</h3><ul id=shortcut-list></ul><div class=close-btn>Close</div></div><div id=search-modal class=search-modal><div class=search-modal-content><div id=search-hidden></div></div></div><div id=moss-loader style=display:none;position:fixed;inset:0;background:#000;color:#fff;font-family:monospace;z-index:999></div><header><button class=burger aria-label="Открыть меню">
+<img class=no-zoom alt=log loading=lazy src="data:image/svg+xml,%3Csvg%20width=%22800%22%20height=%22800%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg%20clip-path=%22url(%23a)%22%3E%3Cpath%20d=%22M63.318%20472.594c-19.675-.352-60.526%2022.702-63.24-23.015-2.14-36.036%2038.685-24.437%2063.044-29.552%2016.7-3.509%2045.587-10.294%2046.37-17.927%203.823-37.601%2030.1-78.583-6.276-113.497-19.244-18.475-41.934-33.583-59.69-53.258-6.224-6.889-5.363-23.981-1.697-34.249%201.592-4.462%2018.41-3.732%2028.378-4.775%202.322-.248%205.075%201.644%207.32%203.04%2022.401%2014.051%2051.118%2044.738%2065.809%2039.037%2035.593-13.778%2065.562-43.369%2095.544-69.229%206.341-5.466%205.963-22.871%203.38-33.492-3.053-12.564-14.183-23.119-17.353-35.684-2.179-8.624%201.996-19.78%206.223-28.377.927-1.892%2016.192-.183%2021.32%204.097%2016.335%2013.62%2029.095%2032.422%2046.917%2043.068%2014.222%208.468%2035.019%2012.956%2050.545%209.29%207.88-1.866%2012.851-25.286%2015.056-39.598%202.818-18.305-.496-37.641%202.949-55.75%201.526-8.012%2013.608-19.976%2020.145-19.52%207.711.536%2018.344%2011.417%2021.045%2019.924%204.736%2014.965%205.988%2031.56%205.897%2047.465-.209%2038.02%2016.557%2057.303%2054.85%2065.732%2035.084%207.711%2060.448%208.402%2077.853-29.526%209.759-21.28%2026.642-39.898%2042.99-57.186%205.441-5.753%2021.541-7.854%2028.417-3.966%206.38%203.614%2012.056%2019.623%209.185%2026.434-11.351%2026.864-27.542%2051.653-39.115%2078.439-5.532%2012.799-11.534%2033.127-5.493%2041.699%2016.309%2023.093%2031.979%201.879%2046.448-7.802%2022.167-14.809%2043.447-30.987%2066.175-44.804%205.362-3.275%2019.688-2.101%2021.711%201.552%204.357%207.881%207.854%2021.633%203.796%2027.778-11.573%2017.548-26.264%2033.335-41.32%2048.196-14.978%2014.809-44.008%2026.421-45.548%2041.594-3.679%2036.193%204.084%2073.86%2010.412%20110.379.822%204.723%2020.81%209.616%2031.287%208.507%2031.718-3.34%2063.018-11.573%2094.749-13.556%209.654-.6%2027.32%2011.86%2028.455%2020.119%201.318%209.537-9.902%2028.43-18.579%2030.387-35.984%208.115-73.051%2015.004-109.739%2015.095-22.598.066-39.246%203.236-39.312%2025.521-.026%2010.242%2015.226%2024.411%2026.812%2029.995%2022.154%2010.633%2065.745%203.653%2056.703%2040.068-9.798%2039.507-48.861%2017.483-75.869%2013.634-24.881-3.549-46.2-4.54-65.066%2017.731-19.349%2022.859-22.676%2040.094%204.044%2058.83%2017.431%2012.225%2035.15%2025.272%2048.653%2041.372%206.667%207.946%209.512%2028.013%204.175%2034.732-5.923%207.45-26.485%2011.86-34.809%207.176-25.273-14.195-49.345-31.626-70.729-51.236-17.614-16.153-32.631-23.407-56.664-13.791-27.882%2011.168-23.289%2031.665-21.306%2053.037%202.205%2023.693%205.649%2047.53%204.684%2071.146-.287%206.967-13.23%2018.083-21.162%2018.801-8.025.743-20.811-7.085-24.686-14.652-5.78-11.26-4.592-25.873-8.154-38.568-7.502-26.707%2015.826-67.101-37.354-73.625-47.975-5.884-49.801%2027.712-58.908%2057.838-3.014%209.994-6.55%2020.628-12.93%2028.495-4.032%204.971-14.404%208.324-20.706%206.915-6.093-1.357-15.148-9.811-15.056-15.017.352-21.045%204.827-42.012%205.61-63.096.548-14.678%202.596-33.323-5.036-43.356-12.499-16.465-31.392-35.801-49.332-37.745-12.825-1.383-28.808%2023.406-42.82%2037.119-9.499%209.316-16.622%2021.763-27.425%2028.782-7.568%204.919-25.234%207.424-28.365%203.34-6.798-8.885-12.734-24.972-9.016-34.001%207.972-19.375%2020.798-37.367%2034.341-53.689%2020.079-24.189%2033.935-46.109%2012.225-78.035-20.406-30.048-18.279-31.483-80.762-24.79zm514.476-102.707c-.17-64.244-16.883-96.04-57.904-133.773-71.002-65.34-220.98-43.564-281.114%203.132-59.508%2046.226-75.034%20131.006-43.33%20211.494%2037.067%2094.149%20112.063%20151.282%20190.111%20144.693%207.945-.678%2015.865-2.087%2023.68-3.731%20104.325-22.024%20168.857-107.013%20168.557-221.815z%22%20fill=%22%23000%22/%3E%3C/g%3E%3Cdefs%3E%3CclipPath%20id=%22a%22%3E%3Cpath%20fill=%22%23fff%22%20d=%22M0%200h8e2v8e2H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E" class=icon></button><div class=header-inner><a href=/><div class=header-container id=header-left><img class="header-logo no-zoom" alt=log loading=lazy src="data:image/svg+xml,%3Csvg%20width=%22800%22%20height=%22800%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg%20clip-path=%22url(%23a)%22%3E%3Cpath%20d=%22M63.318%20472.594c-19.675-.352-60.526%2022.702-63.24-23.015-2.14-36.036%2038.685-24.437%2063.044-29.552%2016.7-3.509%2045.587-10.294%2046.37-17.927%203.823-37.601%2030.1-78.583-6.276-113.497-19.244-18.475-41.934-33.583-59.69-53.258-6.224-6.889-5.363-23.981-1.697-34.249%201.592-4.462%2018.41-3.732%2028.378-4.775%202.322-.248%205.075%201.644%207.32%203.04%2022.401%2014.051%2051.118%2044.738%2065.809%2039.037%2035.593-13.778%2065.562-43.369%2095.544-69.229%206.341-5.466%205.963-22.871%203.38-33.492-3.053-12.564-14.183-23.119-17.353-35.684-2.179-8.624%201.996-19.78%206.223-28.377.927-1.892%2016.192-.183%2021.32%204.097%2016.335%2013.62%2029.095%2032.422%2046.917%2043.068%2014.222%208.468%2035.019%2012.956%2050.545%209.29%207.88-1.866%2012.851-25.286%2015.056-39.598%202.818-18.305-.496-37.641%202.949-55.75%201.526-8.012%2013.608-19.976%2020.145-19.52%207.711.536%2018.344%2011.417%2021.045%2019.924%204.736%2014.965%205.988%2031.56%205.897%2047.465-.209%2038.02%2016.557%2057.303%2054.85%2065.732%2035.084%207.711%2060.448%208.402%2077.853-29.526%209.759-21.28%2026.642-39.898%2042.99-57.186%205.441-5.753%2021.541-7.854%2028.417-3.966%206.38%203.614%2012.056%2019.623%209.185%2026.434-11.351%2026.864-27.542%2051.653-39.115%2078.439-5.532%2012.799-11.534%2033.127-5.493%2041.699%2016.309%2023.093%2031.979%201.879%2046.448-7.802%2022.167-14.809%2043.447-30.987%2066.175-44.804%205.362-3.275%2019.688-2.101%2021.711%201.552%204.357%207.881%207.854%2021.633%203.796%2027.778-11.573%2017.548-26.264%2033.335-41.32%2048.196-14.978%2014.809-44.008%2026.421-45.548%2041.594-3.679%2036.193%204.084%2073.86%2010.412%20110.379.822%204.723%2020.81%209.616%2031.287%208.507%2031.718-3.34%2063.018-11.573%2094.749-13.556%209.654-.6%2027.32%2011.86%2028.455%2020.119%201.318%209.537-9.902%2028.43-18.579%2030.387-35.984%208.115-73.051%2015.004-109.739%2015.095-22.598.066-39.246%203.236-39.312%2025.521-.026%2010.242%2015.226%2024.411%2026.812%2029.995%2022.154%2010.633%2065.745%203.653%2056.703%2040.068-9.798%2039.507-48.861%2017.483-75.869%2013.634-24.881-3.549-46.2-4.54-65.066%2017.731-19.349%2022.859-22.676%2040.094%204.044%2058.83%2017.431%2012.225%2035.15%2025.272%2048.653%2041.372%206.667%207.946%209.512%2028.013%204.175%2034.732-5.923%207.45-26.485%2011.86-34.809%207.176-25.273-14.195-49.345-31.626-70.729-51.236-17.614-16.153-32.631-23.407-56.664-13.791-27.882%2011.168-23.289%2031.665-21.306%2053.037%202.205%2023.693%205.649%2047.53%204.684%2071.146-.287%206.967-13.23%2018.083-21.162%2018.801-8.025.743-20.811-7.085-24.686-14.652-5.78-11.26-4.592-25.873-8.154-38.568-7.502-26.707%2015.826-67.101-37.354-73.625-47.975-5.884-49.801%2027.712-58.908%2057.838-3.014%209.994-6.55%2020.628-12.93%2028.495-4.032%204.971-14.404%208.324-20.706%206.915-6.093-1.357-15.148-9.811-15.056-15.017.352-21.045%204.827-42.012%205.61-63.096.548-14.678%202.596-33.323-5.036-43.356-12.499-16.465-31.392-35.801-49.332-37.745-12.825-1.383-28.808%2023.406-42.82%2037.119-9.499%209.316-16.622%2021.763-27.425%2028.782-7.568%204.919-25.234%207.424-28.365%203.34-6.798-8.885-12.734-24.972-9.016-34.001%207.972-19.375%2020.798-37.367%2034.341-53.689%2020.079-24.189%2033.935-46.109%2012.225-78.035-20.406-30.048-18.279-31.483-80.762-24.79zm514.476-102.707c-.17-64.244-16.883-96.04-57.904-133.773-71.002-65.34-220.98-43.564-281.114%203.132-59.508%2046.226-75.034%20131.006-43.33%20211.494%2037.067%2094.149%20112.063%20151.282%20190.111%20144.693%207.945-.678%2015.865-2.087%2023.68-3.731%20104.325-22.024%20168.857-107.013%20168.557-221.815z%22%20fill=%22%23000%22/%3E%3C/g%3E%3Cdefs%3E%3CclipPath%20id=%22a%22%3E%3Cpath%20fill=%22%23fff%22%20d=%22M0%200h8e2v8e2H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E" class=icon></div></a><div class=header-container></div></div><nav class=side-menu><ul><li><a href=/>Home</a></li><li><a href=/search/>Search</a></li><li><a href=/articles/>Articles</a></li><li><a href=/essays/>Essays</a></li><li><a href=/cv/>CV</a></li><li><a href=/books/>Books</a></li><li><a href=/ru/poetry/>Poetry</a></li><li><a href=/updates/>Updates</a></li></ul></nav><div class=overlay></div></header><main class=base-container><article><h1 data-pagefind-meta=title>Типизация в Python
+(<a class=lang-switcher href=/articles/typing-python/>ru</a>)</h1><p class=article-date>11-02-2026</p><div class=article-header><p class=article-topics><span id=tags-title>Tags:</span>
+<code><a class=python href=/ru/tags/python/>python</a></code>
+<code><a class=eosp href=/ru/tags/eosp/>eosp</a></code></p><div class=subscribe-header-block><span id=tags-title>Subscribe:</span><div class="subscribe-banner telegram"><span><svg width="1.1em" height="1.1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2.0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08.0.27.02.39.12.1.08.13.19.14.27-.01.06.01.24.0.38"/></svg>
+</span><a title="Join to my Telegram public channel" target=_blank href=https://t.me/alchemmist_blog>Telegram</a></div></div></div><hr><div class=hc-content><p>В этой статье рассматриваются два ключевых вопроса. Зачем
+использовать типизацию в языке Python, который позволяет писать
+без неё? И как писать типизированный код на Python правильно?
+Постараемся быстро познакомиться со всеми необходимыми
+инструментами, чтобы после прочтения вы уже могли начать
+осознанно писать свои программы типизированными, ведь это совсем
+не сложно!</p><h2 id=динамика-vs-статика><a class=link href=#%d0%b4%d0%b8%d0%bd%d0%b0%d0%bc%d0%b8%d0%ba%d0%b0-vs-%d1%81%d1%82%d0%b0%d1%82%d0%b8%d0%ba%d0%b0>#
+</a>Динамика vs Статика</h2><p>Итак, что же такое типизация? Новым это понятие может оказаться
+только для питонистов, ведь большинство классических языков таких
+как C, Java, Rust и многие другие исходно были созданы, как языки
+со статической типизацией. Но что это означает? Давайте рассмотрим
+небольшой пример на C:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-c data-lang=c><span class=line><span class=cl><span class=kt>int</span> <span class=nf>sum</span><span class=p>(</span><span class=kt>int</span> <span class=n>a</span><span class=p>,</span> <span class=kt>int</span> <span class=n>b</span><span class=p>)</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>a</span> <span class=o>+</span> <span class=n>b</span><span class=p>;</span>
+</span></span><span class=line><span class=cl><span class=p>}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=kt>int</span> <span class=nf>main</span><span class=p>()</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>    <span class=nf>printf</span><span class=p>(</span><span class=s>&#34;%d</span><span class=se>\n</span><span class=s>&#34;</span><span class=p>,</span> <span class=nf>sum</span><span class=p>(</span><span class=mi>10</span><span class=p>,</span> <span class=mi>20</span><span class=p>));</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=c1>// printf(&#34;%d\n&#34;, sum(&#34;10&#34;, 20));
+</span></span></span><span class=line><span class=cl><span class=p>}</span>
+</span></span></code></pre></div><p>Такой код работает и выводит число <code>30</code>. Но обратите внимание,
+что последняя строка закомментирована. Если мы раскомментируем
+её и опять попробуем скомпилировать программу, то получим
+примерно вот такой лог ошибки:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-plaintext data-lang=plaintext><span class=line><span class=cl>error: passing argument 1 of ‘sum’ makes integer from pointer without cast
+</span></span><span class=line><span class=cl>   10 |     printf(&#34;%d\n&#34;, sum(&#34;10&#34;, 20));
+</span></span><span class=line><span class=cl>      |                        ^~~~
+</span></span><span class=line><span class=cl>      |                        |
+</span></span><span class=line><span class=cl>      |                        char *
+</span></span><span class=line><span class=cl>note: expected ‘int’ but argument is of type ‘char *’
+</span></span></code></pre></div><p>Лог сообщает нам, что параметр функции, ожидая <code>int</code>, получил
+аргумент типа <code>char *</code> (<em>для упрощения можем считать это
+эквивалентом строки</em>). На первый взгляд ничего удивительного, для
+нас с вами — питонистов, в этом нет. Ведь вот такой код на Python
+тоже упал бы с ошибкой:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>sum</span><span class=p>(</span><span class=n>a</span><span class=p>,</span> <span class=n>b</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>a</span> <span class=o>+</span> <span class=n>b</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nb>print</span><span class=p>(</span><span class=nb>sum</span><span class=p>(</span><span class=s2>&#34;10&#34;</span><span class=p>,</span> <span class=mi>20</span><span class=p>))</span> <span class=c1># TypeError</span>
+</span></span></code></pre></div><p>В чем же разница, спросите вы? Давайте немного подправим оба этих
+примера на C и на Python. Попробуем вызвать функцию <code>sum</code> от двух
+строк:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=nb>print</span><span class=p>(</span><span class=nb>sum</span><span class=p>(</span><span class=s2>&#34;10&#34;</span><span class=p>,</span> <span class=s2>&#34;20&#34;</span><span class=p>))</span> <span class=c1># &gt; 1020</span>
+</span></span></code></pre></div><p>Здесь мы не получаем никаких ошибок, потому что действует
+полиморфизм, а для строк операция сложения тоже реализована. Но
+что будет в C?</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-c data-lang=c><span class=line><span class=cl><span class=kt>int</span> <span class=nf>main</span><span class=p>()</span> <span class=p>{</span>
+</span></span><span class=line><span class=cl>    <span class=nf>printf</span><span class=p>(</span><span class=s>&#34;%d</span><span class=se>\n</span><span class=s>&#34;</span><span class=p>,</span> <span class=nf>sum</span><span class=p>(</span><span class=s>&#34;10&#34;</span><span class=p>,</span> <span class=s>&#34;20&#34;</span><span class=p>));</span>
+</span></span><span class=line><span class=cl><span class=p>}</span>
+</span></span></code></pre></div><p>Такую программу не выйдет даже скомпилировать. Мы опять получим
+точно такой же лог ошибки, который был ранее. Обратите внимание
+на то, как мы определяли функцию <code>sum</code> в языке C. Там мы явно
+указали типы входных аргументов как <code>int</code>. Это означает, что
+аргумент любого другого типа нельзя передать в эту функцию. Это
+и называется статической типизацией. Также статическая типизация
+обязывает указать тип для каждой переменной и запрещает менять
+типы переменных после определения оных. То есть тип фиксирован,
+статичен.</p><p>Вторая же группа языков называется динамически типизированными.
+Это такие языки как Python, Lua, JavaScript и другие. В них,
+соответственно, тип переменной строго не фиксирован и может
+меняться в ходе исполнения программы.</p><h2 id=преимущества-типизации><a class=link href=#%d0%bf%d1%80%d0%b5%d0%b8%d0%bc%d1%83%d1%89%d0%b5%d1%81%d1%82%d0%b2%d0%b0-%d1%82%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d0%b8>#
+</a>Преимущества типизации</h2><p>Пора перейти к вопросу, зачем типизация нам нужна, если в том же
+Python всё и так работает отлично. Во-первых, это скорость. На
+низком уровне (<em>чем бы он ни был представлен</em>) нам в любом случае
+нужно знать типы переменных. А тот факт, что мы можем позволить
+себе, их не выставлять, лишь означает, что кто-то делает это за
+нас (<em>например, виртуальная машина</em>), а это в свою очередь
+требует ресурсов. Отсюда и картина, которую мы наблюдаем
+в рейтингах языков по скорости:</p><p><img src=/images/pl-rating_hu_96ba15e059292ea.webp alt="Illustration for Типизация в Python" class=hc-image width=1600 height=1079 style=width:900px loading=lazy decoding=async></p><p>Python в этом
+<a href=https://github.com/niklas-heer/speed-comparison>рейтинге</a>
+,
+кстати говоря, на последнем месте. Может быть типизированный
+Python как раз поможет нам исправить этот печальный факт?
+К сожалению,
+<a href=https://bernsteinbear.com/blog/typed-python/#fnref:simple-annotations>нет</a>
+.
+Поскольку Python как не был исконно, так по сей день остается,
+<strong>не</strong> статически типизированным языком. Аннотации типов в Python
+остаются опциональными, их можно не указывать. И сам
+интерпретатор Python в runtime не проверят их.</p><p>Тут мы переходим ко второму преимуществу, которое открывают для
+нас типы. И это качество кода.</p><blockquote class=markdown-blockquote><p>&ldquo;Цель типизации в Python — помочь инструментам разработки искать
+ошибки в кодовых базах на Python с помощью статического
+анализа, то есть не выполняя тестов кода.&rdquo;</p><p>Лусиану Рамальо, &ldquo;Python. К вершинам мастерства&rdquo;</p></blockquote><p>Расширяя эту мысль, мы можем уточнить, что цели типизации это:</p><ul><li>Раннее выявление ошибок — до runtime-а, до падения кода на
+продакшене</li><li>&ldquo;Экстракция&rdquo; тестов — правильная типизация помогает уменьшить
+количество тестов, писать и поддерживать которые сложнее, чем
+типы. В тестах остаётся тестировать бизнес логику, а не
+банальное несоответствие примитивов.</li><li>Улучшение читаемости кода — <a href=https://peps.python.org/pep-0020/>PEP
+20</a>
+говорит нам о том, что
+&ldquo;явное лучше неявного&rdquo;. Когда мы читаем код, нам достаточно
+увидеть сигнатуру функции, не вчитываясь в её реализацию</li><li>Упрощение разработки в IDE — больше подсказок
+и предупреждений о потенциальных ошибках.</li><li>Повышение качества архитектуры — типы &ldquo;заставляют&rdquo;
+проектировать правильные абстракции.</li></ul><h2 id=как-писать-типизированно><a class=link href=#%d0%ba%d0%b0%d0%ba-%d0%bf%d0%b8%d1%81%d0%b0%d1%82%d1%8c-%d1%82%d0%b8%d0%bf%d0%b8%d0%b7%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%bd%d0%be>#
+</a>Как писать типизированно</h2><p>Перед тем, как переходить к коду, давайте разберёмся с тремя
+важными понятиями: интерфейс, абстрактный класс и протокол. В чем
+разница? Давайте по порядку:</p><ul><li><strong>Интерфейс</strong> — это класс, у которого все методы абстрактные,
+то есть не содержат деталей реализации.</li><li><strong>Абстрактный класс</strong> — это класс, у которого, помимо
+абстрактных методов, есть еще и реализованные методы.</li><li><strong>Протокол</strong> — это неявный интерфейс.</li></ul><p>Первые два понятия должны быть понятны. А на последнем давайте
+остановимся. В Python реализация паттерна интерфейса работает
+через наследование, то есть, класс, реализующий интерфейс,
+наследуется от этого класса-интерфейса. При этом класс, который
+реализует протокол, не наследуется от него и вообще может о нем
+не знать.</p><h3 id=примитивы><a class=link href=#%d0%bf%d1%80%d0%b8%d0%bc%d0%b8%d1%82%d0%b8%d0%b2%d1%8b>##
+</a>Примитивы</h3><p>Давайте наконец посмотрим на то, как же писать типизированный
+код. Начнем с простейшего примера функции, которая
+мультиплицирует переданную ей строку \(n\) раз.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>multi_string</span><span class=p>(</span><span class=n>string</span><span class=p>,</span> <span class=n>n</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>string</span> <span class=o>*</span> <span class=n>n</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nb>print</span><span class=p>(</span><span class=n>multi_string</span><span class=p>(</span><span class=s2>&#34;cat&#34;</span><span class=p>,</span> <span class=mi>3</span><span class=p>))</span> <span class=c1># &gt; catcatcat</span>
+</span></span></code></pre></div><p>Это простейшая функция, которая принимает на вход строку и число,
+а возвращает строку, полученную путём конкатенации исходной
+строки с самой собой \(n\) раз. Давайте типизируем эту функцию!</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>multi_string</span><span class=p>(</span><span class=n>string</span><span class=p>:</span> <span class=nb>str</span><span class=p>,</span> <span class=n>n</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>string</span> <span class=o>*</span> <span class=n>n</span>
+</span></span></code></pre></div><p>Синтаксис простой: типы для входных параметров мы подписываем
+через двоеточие, а выходной тип с помощью стрелочки. Теперь наши
+редакторы кода (IDE) будут подсвечивать для нас ошибку,
+в случае если мы неправильно передадим входные или неправильно
+обработаем выходные значения функции:</p><p><img src=/images/typing-demo-1.gif alt="Illustration for Типизация в Python" class=hc-image style=width:700px loading=lazy decoding=async></p><p>Таким образом можно проаннотировать все классические примитивы
+— <code>str</code>, <code>int</code>, <code>bytes</code>, <code>float</code>, <code>Decimal</code>, <code>bool</code>.</p><h3 id=объединение-типов><a class=link href=#%d0%be%d0%b1%d1%8a%d0%b5%d0%b4%d0%b8%d0%bd%d0%b5%d0%bd%d0%b8%d0%b5-%d1%82%d0%b8%d0%bf%d0%be%d0%b2>##
+</a>Объединение типов</h3><p>В реальности, конечно, бывают и более сложные кейсы, когда
+функция может принимать и работать с разными типами, но все же
+не любыми. В таких случаях можно использовать объединение типов:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>normalize</span><span class=p>(</span><span class=n>data</span><span class=p>:</span> <span class=nb>str</span> <span class=o>|</span> <span class=nb>bytes</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=nb>isinstance</span><span class=p>(</span><span class=n>data</span><span class=p>,</span> <span class=nb>bytes</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=n>data</span><span class=o>.</span><span class=n>decode</span><span class=p>(</span><span class=s2>&#34;utf-8&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>data</span>
+</span></span></code></pre></div><p>В примере выше функция <code>normalize</code> принимает на вход либо строку,
+либо последовательность байт и на выход всегда возвращает строку
+в кодировке <code>utf-8</code>. Через <code>union</code> (<code>|</code>) можно перечислить любое
+количество типов, но важно понимать, где это уместно. Если вам
+хочется написать простыню из объединения десяти типов, стоит
+хорошенько подумать. О том как такие ситуации разрешаются, мы
+скажем ниже.</p><p>Объединение также можно использовать и в указании типа
+возвращаемого значения. Но использовать это стоит только для
+спецификации опциональности. Например:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>parse_int</span><span class=p>(</span><span class=n>value</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span> <span class=o>|</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=ow>not</span> <span class=n>value</span><span class=o>.</span><span class=n>isdigit</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=kc>None</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>int</span><span class=p>(</span><span class=n>value</span><span class=p>)</span>
+</span></span></code></pre></div><p>По сути, тут мы говорим, что результат функции опционален. Она
+может вернуть <code>int</code>, либо не вернуть его, если что-то пошло не
+так. Однако, аннотировать возвращаемое значение как <code>int | str</code>
+или любым другим подобным образом, где мы просто объединяем два
+совершенно разных типа, считается плохой практикой. Потому что
+в таком случае непонятно, как обрабатывать результат этой
+функции. В результате функции мы можем ожидать либо конкретную
+реализацию, про которую нам точно известны её методы и атрибуты,
+либо <code>None</code>. Отступление от этого, как правило, будет приводить
+к усложнению кода.</p><h3 id=спецификация-коллекций><a class=link href=#%d1%81%d0%bf%d0%b5%d1%86%d0%b8%d1%84%d0%b8%d0%ba%d0%b0%d1%86%d0%b8%d1%8f-%d0%ba%d0%be%d0%bb%d0%bb%d0%b5%d0%ba%d1%86%d0%b8%d0%b9>##
+</a>Спецификация коллекций</h3><p>Помимо примитивов мы конечно же можем аннотировать и коллекции.
+Но лучше не ограничиваться простым <code>data: list</code>, а специфицировать
+и содержание коллекции тоже. Это можно сделать, используя
+синтаксис квадратных скобок. Давайте приведём несколько примеров:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>format_user</span><span class=p>(</span><span class=n>user</span><span class=p>:</span> <span class=nb>tuple</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>name</span><span class=p>,</span> <span class=n>score</span> <span class=o>=</span> <span class=n>user</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=sa>f</span><span class=s2>&#34;</span><span class=si>{</span><span class=n>name</span><span class=si>}</span><span class=s2>: </span><span class=si>{</span><span class=n>score</span><span class=si>}</span><span class=s2> points&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>average</span><span class=p>(</span><span class=n>values</span><span class=p>:</span> <span class=nb>list</span><span class=p>[</span><span class=nb>float</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>float</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=nb>len</span><span class=p>(</span><span class=n>values</span><span class=p>)</span> <span class=o>==</span> <span class=mi>0</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=mi>0</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>sum</span><span class=p>(</span><span class=n>values</span><span class=p>)</span> <span class=o>/</span> <span class=nb>len</span><span class=p>(</span><span class=n>values</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>total_count</span><span class=p>(</span><span class=n>counters</span><span class=p>:</span> <span class=nb>dict</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>sum</span><span class=p>(</span><span class=n>counters</span><span class=o>.</span><span class=n>values</span><span class=p>())</span>
+</span></span></code></pre></div><p>Это, конечно, не покрывает все возможные сценарии, которые могут
+возникнуть в реальном продакшн коде. В секциях
+<a href=#typeddict>TypedDict</a>
+, <a href=#namedtuple>NamedTuple</a>
+,
+<a href=#dataclass>Dataclass</a>
+мы расширим наш инструментарий.</p><h3 id=mapping-и-mutablemapping><a class=link href=#mapping-%d0%b8-mutablemapping>##
+</a>Mapping и MutableMapping</h3><p><code>Mapping</code> и <code>MutableMapping</code> — это абстрактные классы для
+словари-подобных структур. <code>Mapping</code> гарантирует только чтение
+(ключи, значения, итерацию), а <code>MutableMapping</code> говорит, что
+объект можно изменять.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Mapping</span><span class=p>,</span> <span class=n>MutableMapping</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>read_config</span><span class=p>(</span><span class=n>cfg</span><span class=p>:</span> <span class=n>Mapping</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>str</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>cfg</span><span class=p>[</span><span class=s2>&#34;DATABASE_URL&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>patch_config</span><span class=p>(</span><span class=n>cfg</span><span class=p>:</span> <span class=n>MutableMapping</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>str</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>cfg</span><span class=p>[</span><span class=s2>&#34;DEBUG&#34;</span><span class=p>]</span> <span class=o>=</span> <span class=s2>&#34;1&#34;</span>
+</span></span></code></pre></div><p>Если функция только читает данные, указывайте <code>Mapping</code>. Если
+меняет — <code>MutableMapping</code>. Это маленькая, но важная подсказка для
+читателя и статического анализатора.</p><h3 id=namedtuple><a class=link href=#namedtuple>##
+</a>NamedTuple</h3><p>Когда нужно описать структуру с фиксированным набором полей и
+одновременно сохранить поведение кортежа, удобно использовать
+<code>NamedTuple</code>. Это неизменяемый тип данных, который можно
+индексировать и при этом читать поля по именам.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>NamedTuple</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>User</span><span class=p>(</span><span class=n>NamedTuple</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=nb>id</span><span class=p>:</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl>    <span class=n>username</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>score</span><span class=p>:</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>print_user</span><span class=p>(</span><span class=n>user</span><span class=p>:</span> <span class=n>User</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=sa>f</span><span class=s2>&#34;</span><span class=si>{</span><span class=n>user</span><span class=o>.</span><span class=n>username</span><span class=si>}</span><span class=s2> (</span><span class=si>{</span><span class=n>user</span><span class=o>.</span><span class=n>id</span><span class=si>}</span><span class=s2>) = </span><span class=si>{</span><span class=n>user</span><span class=o>.</span><span class=n>score</span><span class=si>}</span><span class=s2>&#34;</span>
+</span></span></code></pre></div><p><code>NamedTuple</code> хорошо подходит для компактных структур данных,
+которые не должны изменяться после создания. Если вам нужны
+изменяемые поля и более богатое поведение, лучше выбрать
+<code>dataclass</code> или обычный класс.</p><h3 id=typeddict><a class=link href=#typeddict>##
+</a>TypedDict</h3><p>Если же ваша структура — это обычный словарь, но вы хотите
+типизировать ожидаемые ключи и значения, используйте <code>TypedDict</code>.
+Такой тип описывает форму словаря и работает только на уровне
+статического анализа.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>TypedDict</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>User</span><span class=p>(</span><span class=n>TypedDict</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=nb>id</span><span class=p>:</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl>    <span class=n>username</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>email</span><span class=p>:</span> <span class=nb>str</span> <span class=o>|</span> <span class=kc>None</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>send_email</span><span class=p>(</span><span class=n>user</span><span class=p>:</span> <span class=n>User</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span></code></pre></div><p>Это особенно полезно, когда данные приходят из JSON или другого
+динамического источника, но вы хотите строгий контракт по ключам.
+Если часть ключей опциональна, опишите их явно, чтобы не терять
+проверку на уровне типов.</p><h3 id=dataclass><a class=link href=#dataclass>##
+</a>Dataclass</h3><p><code>dataclass</code> — это удобный способ описать &ldquo;контейнер данных&rdquo; с
+инициализатором, сравнениями и читаемым <code>repr</code>. Такой класс
+изменяем, если не указать обратное, и отлично подходит для домена
+или DTO.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>dataclasses</span> <span class=kn>import</span> <span class=n>dataclass</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@dataclass</span>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>User</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=nb>id</span><span class=p>:</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl>    <span class=n>username</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>email</span><span class=p>:</span> <span class=nb>str</span> <span class=o>|</span> <span class=kc>None</span> <span class=o>=</span> <span class=kc>None</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>normalize</span><span class=p>(</span><span class=n>user</span><span class=p>:</span> <span class=n>User</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=n>User</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>user</span><span class=o>.</span><span class=n>username</span> <span class=o>=</span> <span class=n>user</span><span class=o>.</span><span class=n>username</span><span class=o>.</span><span class=n>lower</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>user</span>
+</span></span></code></pre></div><p><code>dataclass</code> хорош, когда нужна структура, которая может
+изменяться, и когда важна ясная модель данных. Если объект
+должен быть неизменяемым, используйте <code>@dataclass(frozen=True)</code>.</p><h3 id=enum><a class=link href=#enum>##
+</a>Enum</h3><p><code>Enum</code> помогает описать закрытый набор значений. Это полезно,
+когда у поля есть строго ограниченный набор допустимых вариантов,
+и вы хотите, чтобы типы не позволяли случайные строки.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>enum</span> <span class=kn>import</span> <span class=n>Enum</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>Status</span><span class=p>(</span><span class=n>Enum</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>NEW</span> <span class=o>=</span> <span class=s2>&#34;new&#34;</span>
+</span></span><span class=line><span class=cl>    <span class=n>DONE</span> <span class=o>=</span> <span class=s2>&#34;done&#34;</span>
+</span></span><span class=line><span class=cl>    <span class=n>FAILED</span> <span class=o>=</span> <span class=s2>&#34;failed&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>is_done</span><span class=p>(</span><span class=n>status</span><span class=p>:</span> <span class=n>Status</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>bool</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>status</span> <span class=ow>is</span> <span class=n>Status</span><span class=o>.</span><span class=n>DONE</span>
+</span></span></code></pre></div><p>Такой подход удобен для статусов, ролей, флагов, режимов работы,
+то есть любого &ldquo;перечислимого&rdquo; доменного значения.</p><h3 id=кастомные-классы><a class=link href=#%d0%ba%d0%b0%d1%81%d1%82%d0%be%d0%bc%d0%bd%d1%8b%d0%b5-%d0%ba%d0%bb%d0%b0%d1%81%d1%81%d1%8b>##
+</a>Кастомные классы</h3><p>Конечно же система типов позволяет специфицировать не только
+примитивы, но и наши собственные или библиотечные классы.
+Например:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>class</span> <span class=nc>User</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=nb>id</span><span class=p>:</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl>    <span class=n>username</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>email</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>friends</span><span class=p>:</span> <span class=nb>list</span><span class=p>[</span><span class=n>User</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>hand_shake</span><span class=p>(</span><span class=n>user1</span><span class=p>:</span> <span class=n>User</span><span class=p>,</span> <span class=n>user2</span><span class=p>:</span> <span class=n>User</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>user1</span><span class=o>.</span><span class=n>friends</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=n>user2</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>user2</span><span class=o>.</span><span class=n>friends</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=n>user1</span><span class=p>)</span>
+</span></span></code></pre></div><h3 id=абстрактные-классы><a class=link href=#%d0%b0%d0%b1%d1%81%d1%82%d1%80%d0%b0%d0%ba%d1%82%d0%bd%d1%8b%d0%b5-%d0%ba%d0%bb%d0%b0%d1%81%d1%81%d1%8b>##
+</a>Абстрактные классы</h3><p>В Python у нас существует прекрасный модуль <code>collections.abc</code>. Там
+уже описан ряд абстрактных классов, которые в 90% случаев закроют
+все наши потребности. Они полезны, когда вы хотите описывать
+поведение, а не конкретную реализацию. Итак, что же там
+представлено? А вот что:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>ABCMeta</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>AsyncGenerator</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>AsyncIterable</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>AsyncIterator</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Awaitable</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Buffer</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>ByteString</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Callable</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Collection</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Container</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Coroutine</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>EllipsisType</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>FunctionType</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Generator</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>GenericAlias</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Hashable</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>ItemsView</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Iterable</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Iterator</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>KeysView</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Mapping</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>MappingView</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>MutableMapping</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>MutableSequence</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>MutableSet</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Reversible</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Sequence</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Set</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>Sized</span>
+</span></span><span class=line><span class=cl><span class=n>collections</span><span class=o>.</span><span class=n>abc</span><span class=o>.</span><span class=n>ValuesView</span>
+</span></span></code></pre></div><p>Как мы видим тут большое количество абстрактных классов.
+Большинство из них созданы для описания какого-то свойства
+коллекции. Аннотируя с их помощью код, мы можем выражать более
+широкие полиморфные границы наших функций. Например:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Iterable</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>total</span><span class=p>(</span><span class=n>values</span><span class=p>:</span> <span class=n>Iterable</span><span class=p>[</span><span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>sum</span><span class=p>(</span><span class=n>values</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>total</span><span class=p>([</span><span class=mi>1</span><span class=p>,</span> <span class=mi>2</span><span class=p>,</span> <span class=mi>3</span><span class=p>])</span>
+</span></span><span class=line><span class=cl><span class=n>total</span><span class=p>((</span><span class=mi>1</span><span class=p>,</span> <span class=mi>2</span><span class=p>,</span> <span class=mi>3</span><span class=p>))</span>
+</span></span><span class=line><span class=cl><span class=n>total</span><span class=p>({</span><span class=mi>1</span><span class=p>,</span> <span class=mi>2</span><span class=p>,</span> <span class=mi>3</span><span class=p>})</span>
+</span></span></code></pre></div><p>Иногда можно встретить такие же импорты из модуля <code>typing</code>:
+<code>from typing import Iterable, Sequence</code>. Но в реальности это
+просто реэкспорт реализаций из <code>collections.abc</code>. Поэтому сейчас
+лучше импортировать абстрактные классы напрямую из
+<code>collections.abc</code>.</p><h3 id=sequence-и-iterable><a class=link href=#sequence-%d0%b8-iterable>##
+</a>Sequence и Iterable</h3><p>Эти два типа часто путают. <code>Iterable</code> гарантирует только то, что
+объект можно перебирать в цикле. Никаких индексов, длины или
+упорядоченности тут не обещается. <code>Sequence</code> же, кроме
+возможности итерации, гарантирует наличие индексации и длины,
+то есть <code>__getitem__</code> и <code>__len__</code>. Из этого вытекает разница
+в том, что можно безопасно делать с объектом.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Iterable</span><span class=p>,</span> <span class=n>Sequence</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>sum_any</span><span class=p>(</span><span class=n>values</span><span class=p>:</span> <span class=n>Iterable</span><span class=p>[</span><span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>total</span> <span class=o>=</span> <span class=mi>0</span>
+</span></span><span class=line><span class=cl>    <span class=k>for</span> <span class=n>v</span> <span class=ow>in</span> <span class=n>values</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>total</span> <span class=o>+=</span> <span class=n>v</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>total</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>head</span><span class=p>(</span><span class=n>values</span><span class=p>:</span> <span class=n>Sequence</span><span class=p>[</span><span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>values</span><span class=p>[</span><span class=mi>0</span><span class=p>]</span>
+</span></span></code></pre></div><p>Функция <code>sum_any</code> примет и список, и кортеж, и генератор.
+Функция <code>head</code> уже не сможет принять генератор, потому что у него
+нет индексации, и мы не можем написать <code>values[0]</code>. Поэтому,
+когда вам важно только итерироваться — используйте <code>Iterable</code>,
+а если вы опираетесь на индексацию или длину — <code>Sequence</code>.</p><h3 id=callable><a class=link href=#callable>##
+</a>Callable</h3><p><code>Callable</code> используется, когда функция принимает другую функцию.
+Это особенно важно для коллбеков, обработчиков событий и функций
+высшего порядка.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Callable</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>apply</span><span class=p>(</span><span class=n>values</span><span class=p>:</span> <span class=nb>list</span><span class=p>[</span><span class=nb>int</span><span class=p>],</span> <span class=n>fn</span><span class=p>:</span> <span class=n>Callable</span><span class=p>[[</span><span class=nb>int</span><span class=p>],</span> <span class=nb>int</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>list</span><span class=p>[</span><span class=nb>int</span><span class=p>]:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=p>[</span><span class=n>fn</span><span class=p>(</span><span class=n>v</span><span class=p>)</span> <span class=k>for</span> <span class=n>v</span> <span class=ow>in</span> <span class=n>values</span><span class=p>]</span>
+</span></span></code></pre></div><p>Если сигнатура заранее неизвестна, можно использовать
+<code>Callable[..., ReturnType]</code>, но это стоит делать как крайний
+вариант.</p><h3 id=дженерики-generics><a class=link href=#%d0%b4%d0%b6%d0%b5%d0%bd%d0%b5%d1%80%d0%b8%d0%ba%d0%b8-generics>##
+</a>Дженерики (generics)</h3><p>Generics — это параметризованные обобщённые типы. Проще говоря,
+это типы, которые сами принимают типы. Это важно, когда вы хотите
+сохранить связь между входом и выходом, а не потерять её в <code>Any</code>.
+Например, функция <code>first</code> возвращает элемент того же типа, что и
+внутри переданной коллекции:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Sequence</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>TypeVar</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>T</span> <span class=o>=</span> <span class=n>TypeVar</span><span class=p>(</span><span class=s2>&#34;T&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>first</span><span class=p>(</span><span class=n>items</span><span class=p>:</span> <span class=n>Sequence</span><span class=p>[</span><span class=n>T</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=n>T</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>items</span><span class=p>[</span><span class=mi>0</span><span class=p>]</span>
+</span></span></code></pre></div><p>Без дженериков нам пришлось бы писать <code>Sequence[Any]</code> и терять
+тип результата. А с дженериками анализатор знает, что если мы
+передали <code>Sequence[str]</code>, то вернётся <code>str</code>. Это особенно важно
+для коллекций, фабрик и репозиториев, где один и тот же код
+обрабатывает разные типы.</p><p>Также полезно знать, что у <code>TypeVar</code> есть параметр <code>bound</code>,
+который позволяет ограничить те типы, которые могут попадать
+в дженерик:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>collections.abc</span> <span class=kn>import</span> <span class=n>Hashable</span><span class=p>,</span> <span class=n>Iterable</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>TypeVar</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>HashableT</span> <span class=o>=</span> <span class=n>TypeVar</span><span class=p>(</span><span class=s2>&#34;HashableT&#34;</span><span class=p>,</span> <span class=n>bound</span><span class=o>=</span><span class=n>Hashable</span><span class=p>)</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>mode</span><span class=p>(</span><span class=n>data</span><span class=p>:</span> <span class=n>Iterable</span><span class=p>[</span><span class=n>HashableT</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=n>HashableT</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span></code></pre></div><h3 id=literal><a class=link href=#literal>##
+</a>Literal</h3><p><code>Literal</code> позволяет зафиксировать конкретные допустимые значения,
+а не просто базовый тип. Это полезно, когда у параметра есть
+закрытый набор режимов, статусов или ключей.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>Literal</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>export_report</span><span class=p>(</span><span class=nb>format</span><span class=p>:</span> <span class=n>Literal</span><span class=p>[</span><span class=s2>&#34;csv&#34;</span><span class=p>,</span> <span class=s2>&#34;json&#34;</span><span class=p>])</span> <span class=o>-&gt;</span> <span class=nb>bytes</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span></code></pre></div><p>Сигнатура выше сразу задаёт контракт: третьего формата тут нет.
+Это делает API понятнее и позволяет анализатору ловить опечатки
+вроде <code>"jsno"</code> до запуска.</p><h3 id=статические-анализаторы><a class=link href=#%d1%81%d1%82%d0%b0%d1%82%d0%b8%d1%87%d0%b5%d1%81%d0%ba%d0%b8%d0%b5-%d0%b0%d0%bd%d0%b0%d0%bb%d0%b8%d0%b7%d0%b0%d1%82%d0%be%d1%80%d1%8b>##
+</a>Статические анализаторы</h3><p>И наконец пришло время познакомиться с тем, кто &ldquo;оживляет&rdquo;
+типизацию в Python: со статическими анализаторами. Они читают
+аннотации, сопоставляют их с кодом и подсвечивают ошибки до
+runtime.</p><ul><li><code>mypy</code> - классический статический анализатор типов для
+постепенного внедрения типизации. Сильная сторона: экосистема
+плагинов и тонкая настройка строгости по модулям. Слабая
+сторона: без настройки может быть либо слишком мягким, либо
+слишком шумным.</li><li><code>pyright</code> - быстрый и понятный чекер. Сильная сторона: хорошие
+диагностические сообщения и быстрый feedback. Слабая сторона:
+расширяемость через плагины хуже, чем в <code>mypy</code>.</li><li><code>pyrefly</code> - новый быстрый анализатор на Rust. Сильная сторона:
+высокая скорость и интеграция с LSP. Слабая сторона: проект
+ещё молодой, поэтому часть поведения может меняться.</li><li><code>ty</code> - новый Rust-инструмент от Astral (пока beta).
+Сильная сторона: скорость и современная архитектура. Слабая
+сторона: pre-release стадия, часть возможностей ещё догоняет
+зрелые чекеры.</li></ul><p>Установить и запускать их можно через <code>uv</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-sh data-lang=sh><span class=line><span class=cl>uv tool install mypy
+</span></span><span class=line><span class=cl>uv tool install pyright
+</span></span><span class=line><span class=cl>uv tool install pyrefly
+</span></span><span class=line><span class=cl>uv tool install ty
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-sh data-lang=sh><span class=line><span class=cl>uvx mypy .
+</span></span><span class=line><span class=cl>uvx pyright .
+</span></span><span class=line><span class=cl>uvx pyrefly check
+</span></span><span class=line><span class=cl>uvx ty check
+</span></span></code></pre></div><p>Ниже бизнес-пример с намеренными ошибками типизации:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>dataclasses</span> <span class=kn>import</span> <span class=n>dataclass</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>NewType</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>UserId</span> <span class=o>=</span> <span class=n>NewType</span><span class=p>(</span><span class=s2>&#34;UserId&#34;</span><span class=p>,</span> <span class=nb>int</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@dataclass</span>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>User</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=nb>id</span><span class=p>:</span> <span class=n>UserId</span>
+</span></span><span class=line><span class=cl>    <span class=n>email</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>    <span class=n>is_active</span><span class=p>:</span> <span class=nb>bool</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>discount</span><span class=p>(</span><span class=n>total</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>percent</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>total</span> <span class=o>-</span> <span class=n>total</span> <span class=o>*</span> <span class=p>(</span><span class=n>percent</span> <span class=o>/</span> <span class=mi>100</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>send_invoice</span><span class=p>(</span><span class=n>user</span><span class=p>:</span> <span class=n>User</span><span class=p>,</span> <span class=n>amount</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=ow>not</span> <span class=n>user</span><span class=o>.</span><span class=n>is_active</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=kc>None</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=sa>f</span><span class=s2>&#34;invoice for </span><span class=si>{</span><span class=n>user</span><span class=o>.</span><span class=n>email</span><span class=si>}</span><span class=s2>: </span><span class=si>{</span><span class=n>amount</span><span class=si>}</span><span class=s2>&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>main</span><span class=p>()</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>user</span> <span class=o>=</span> <span class=n>User</span><span class=p>(</span><span class=nb>id</span><span class=o>=</span><span class=mi>42</span><span class=p>,</span> <span class=n>email</span><span class=o>=</span><span class=mi>123</span><span class=p>,</span> <span class=n>is_active</span><span class=o>=</span><span class=s2>&#34;yes&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>total</span> <span class=o>=</span> <span class=n>discount</span><span class=p>(</span><span class=s2>&#34;1000&#34;</span><span class=p>,</span> <span class=mi>10</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>send_invoice</span><span class=p>(</span><span class=n>user</span><span class=p>,</span> <span class=s2>&#34;500&#34;</span><span class=p>)</span>
+</span></span></code></pre></div><p>Проверка <code>pyright</code> даст сообщения примерно такого вида:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-plaintext data-lang=plaintext><span class=line><span class=cl>error: Type &#34;float&#34; is not assignable to return type &#34;int&#34;
+</span></span><span class=line><span class=cl>error: Type &#34;None&#34; is not assignable to return type &#34;str&#34;
+</span></span><span class=line><span class=cl>error: &#34;Literal[42]&#34; is not assignable to &#34;UserId&#34;
+</span></span><span class=line><span class=cl>error: &#34;Literal[123]&#34; is not assignable to &#34;str&#34;
+</span></span><span class=line><span class=cl>error: &#34;Literal[&#39;yes&#39;]&#34; is not assignable to &#34;bool&#34;
+</span></span><span class=line><span class=cl>error: &#34;Literal[&#39;1000&#39;]&#34; is not assignable to &#34;int&#34;
+</span></span><span class=line><span class=cl>error: &#34;Literal[&#39;500&#39;]&#34; is not assignable to &#34;int&#34;
+</span></span></code></pre></div><p>Что важно в этом выводе:</p><ul><li>Ошибки в <code>discount</code> и <code>send_invoice</code> показывают нарушение
+контракта функции: сигнатура обещает одно, реализация делает
+другое.</li><li>Ошибки в <code>main</code> показывают, что граничный слой (ввод/DTO) передаёт
+неверные типы в доменную логику.</li><li>Сообщение про <code>UserId</code> демонстрирует, зачем <code>NewType</code> полезен в
+бизнес-коде: <code>id</code> пользователя нельзя случайно подменить обычным
+<code>int</code> без явного решения разработчика.</li></ul><h3 id=stub-файлы-pyi><a class=link href=#stub-%d1%84%d0%b0%d0%b9%d0%bb%d1%8b-pyi>##
+</a>Stub файлы (.pyi)</h3><p>Иногда хочется типизировать код, к которому нельзя или неудобно
+вносить изменения. Например, это сгенерированный код, код
+сторонней библиотеки или даже ваш собственный модуль, где вы не
+хотите мешать типы с реализацией. Для этого существуют stub
+файлы — файлы с расширением <code>.pyi</code>.</p><p>Файл <code>.pyi</code> содержит только типовые сигнатуры и не содержит
+реализации. Статические анализаторы ищут их рядом с кодом или в
+отдельных пакетах <code>types-*</code>. Пример:</p><p><code>calc.py</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>add</span><span class=p>(</span><span class=n>a</span><span class=p>,</span> <span class=n>b</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>a</span> <span class=o>+</span> <span class=n>b</span>
+</span></span></code></pre></div><p><code>calc.pyi</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>add</span><span class=p>(</span><span class=n>a</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>b</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span> <span class=o>...</span>
+</span></span></code></pre></div><p>Так вы можете поддерживать типизацию отдельно от реализации, а
+иногда даже без доступа к исходникам.</p><h3 id=typealias><a class=link href=#typealias>##
+</a>TypeAlias</h3><p>Когда тип становится сложным, его лучше вынести в алиас, чтобы
+сигнатуры были читаемыми. Это особенно полезно для бизнес-терминов
+вроде <code>UserId</code>, <code>Currency</code>, <code>Payload</code>. Для этого используют
+<code>TypeAlias</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>TypeAlias</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>UserId</span><span class=p>:</span> <span class=n>TypeAlias</span> <span class=o>=</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl><span class=n>Payload</span><span class=p>:</span> <span class=n>TypeAlias</span> <span class=o>=</span> <span class=nb>dict</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>str</span> <span class=o>|</span> <span class=nb>int</span> <span class=o>|</span> <span class=nb>float</span><span class=p>]</span>
+</span></span></code></pre></div><p>Теперь можно писать:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>send</span><span class=p>(</span><span class=n>user_id</span><span class=p>:</span> <span class=n>UserId</span><span class=p>,</span> <span class=n>payload</span><span class=p>:</span> <span class=n>Payload</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span></code></pre></div><p>В Python 3.12+ для того же есть синтаксис <code>type</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=nb>type</span> <span class=n>UserId</span> <span class=o>=</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl><span class=nb>type</span> <span class=n>Payload</span> <span class=o>=</span> <span class=nb>dict</span><span class=p>[</span><span class=nb>str</span><span class=p>,</span> <span class=nb>str</span> <span class=o>|</span> <span class=nb>int</span> <span class=o>|</span> <span class=nb>float</span><span class=p>]</span>
+</span></span></code></pre></div><p>Это всё тот же алиас, просто короче и читабельнее.</p><h3 id=typealias-vs-newtype><a class=link href=#typealias-vs-newtype>##
+</a>TypeAlias vs NewType</h3><p><code>TypeAlias</code> — это просто синоним типа, он не создаёт новый тип.
+<code>NewType</code> же создаёт новый тип на уровне статической проверки,
+хотя на runtime это всего лишь функция-обёртка. Это полезно,
+когда у вас есть логически разные значения одного базового типа,
+например <code>UserId</code> и <code>OrderId</code>.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>typing</span> <span class=kn>import</span> <span class=n>NewType</span><span class=p>,</span> <span class=n>TypeAlias</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>UserId</span><span class=p>:</span> <span class=n>TypeAlias</span> <span class=o>=</span> <span class=nb>int</span>
+</span></span><span class=line><span class=cl><span class=n>OrderId</span> <span class=o>=</span> <span class=n>NewType</span><span class=p>(</span><span class=s2>&#34;OrderId&#34;</span><span class=p>,</span> <span class=nb>int</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>get_user</span><span class=p>(</span><span class=n>user_id</span><span class=p>:</span> <span class=n>UserId</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>get_order</span><span class=p>(</span><span class=n>order_id</span><span class=p>:</span> <span class=n>OrderId</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=o>...</span>
+</span></span></code></pre></div><p><code>UserId</code> и <code>int</code> считаются одним и тем же типом, а вот <code>OrderId</code>
+уже не совместим с <code>int</code> без явного приведения.</p><h2 id=как-правильно-использовать-типизацию><a class=link href=#%d0%ba%d0%b0%d0%ba-%d0%bf%d1%80%d0%b0%d0%b2%d0%b8%d0%bb%d1%8c%d0%bd%d0%be-%d0%b8%d1%81%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d1%8c-%d1%82%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8e>#
+</a>Как правильно использовать типизацию</h2><p>Сразу хочу сформировать у вас верную предпосылку относительно
+типизации. Точно так же как и у тестов, задача у типов
+<strong>падать</strong>, не проходить, крашиться и бесить этим нас. Если они
+этого не делают, их можно просто выкинуть. Это означает, что чем
+менее снисходительна к нам система типизации, тем лучше для нас.
+Потому что это заставляет нас думать о том, как писать надёжный
+и безопасный код. Строгость системы типизации (<em>как и у тестов</em>)
+помогает выявлять ошибки, но для этого они должны <strong>не
+проходить.</strong></p><p>И да, писать действительно корректно типизированный код сложно.
+Это отдельный навык, который развивается так же, как архитектура
+или тестирование. Поэтому нормально начинать с малого и
+постепенно усиливать строгость.</p><h3 id=возвращение-none><a class=link href=#%d0%b2%d0%be%d0%b7%d0%b2%d1%80%d0%b0%d1%89%d0%b5%d0%bd%d0%b8%d0%b5-none>##
+</a>Возвращение <code>None</code></h3><p>Также обратите внимание на случай, когда функция ничего не
+возвращает:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>print_weather</span><span class=p>(</span><span class=n>weather</span><span class=p>:</span> <span class=n>Weather</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;Weather:&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>for</span> <span class=n>date</span><span class=p>,</span> <span class=n>data</span> <span class=ow>in</span> <span class=n>weather</span><span class=o>.</span><span class=n>by_days</span><span class=p>()</span><span class=o>.</span><span class=n>items</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=n>date</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;</span><span class=se>\t</span><span class=si>{</span><span class=n>data</span><span class=o>.</span><span class=n>temperature</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;</span><span class=se>\t</span><span class=si>{</span><span class=n>data</span><span class=o>.</span><span class=n>humidity</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;</span><span class=se>\t</span><span class=si>{</span><span class=n>data</span><span class=o>.</span><span class=n>wind_speed</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;========&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>tmp</span> <span class=o>=</span> <span class=n>print_weather</span><span class=p>(</span><span class=n>Weather</span><span class=p>())</span> <span class=o>+</span> <span class=mi>1</span>
+</span></span></code></pre></div><p>Как известно в Python, если в функции не стоит <code>return</code>, значит
+она ничего не возвращает. Об этом знают и статические анализаторы.
+Например, <code>pyright</code> для этого кода, где намеренно в последней
+строчке допущена ошибка, даст следующее предупреждение:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-plaintext data-lang=plaintext><span class=line><span class=cl>error:
+</span></span><span class=line><span class=cl>    Operator &#34;+&#34; not supported for types &#34;None&#34; and &#34;Literal[1]&#34;
+</span></span></code></pre></div><p>По этому сообщению становится ясно, что <code>pyright</code> &ldquo;понимает&rdquo;, что
+возвращаемый тип функции <code>None</code>. Так значит можно их не
+подписывать? Нет, не значит. Во-первых, тут можно просто
+сослаться на <a href=https://peps.python.org/pep-0020/>PEP 20</a>
+, &ldquo;явное
+лучше неявного&rdquo;. Во-вторых, стоит учесть специфику
+developer experience (DX) при разработке на Python. Все, кто пишут на
+Python, знают, что типизация опциональна. И это создаёт
+двусмысленность: когда я смотрю на сигнатуру функции, где не
+специфицировано возвращаемое значение, я не понимаю, это автор
+кода просто не стал её типизировать и на самом деле она возвращает
+<strong>не</strong> <code>None</code>, либо там действительно возвращается <code>None</code>.
+Разрешается эта двусмысленность только погружением в детали
+реализации функции, что усложняет работу с кодом.</p><h3 id=вход-и-выход-у-функции><a class=link href=#%d0%b2%d1%85%d0%be%d0%b4-%d0%b8-%d0%b2%d1%8b%d1%85%d0%be%d0%b4-%d1%83-%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8>##
+</a>Вход и выход у функции</h3><p>Продолжим тему возвращаемых значений. Не стоит прибегать
+к использованию абстрактных классов из модуля <code>collections.abc</code>,
+а также реализованных самостоятельно, для указания возвращаемого
+значения из функции. Они предназначены для входных значений,
+чтобы сохранить полиморфность функции в максимально широких
+границах. Возвращаемое значение должно быть специфицировано
+конкретной реализацией, чтобы было <strong>ясно</strong>, как обрабатывать
+возвращаемый результат.</p><blockquote class="markdown-alert markdown-alert--important"><div class=markdown-alert__title><svg width="16" height="16" viewBox="0 0 16 16"><path d="M0 1.75C0 .784.784.0 1.75.0h12.5C15.216.0 16 .784 16 1.75v9.5A1.75 1.75.0 0114.25 13H8.06l-2.573 2.573A1.458 1.458.0 013 14.543V13H1.75A1.75 1.75.0 010 11.25zm1.75-.25a.25.25.0 00-.25.25v9.5c0 .138.112.25.25.25h2a.75.75.0 01.75.75v2.19l2.72-2.72a.749.749.0 01.53-.22h6.5a.25.25.0 00.25-.25v-9.5a.25.25.0 00-.25-.25zm7 2.25v2.5a.75.75.0 01-1.5.0v-2.5a.75.75.0 011.5.0zM9 9A1 1 0 117 9a1 1 0 012 0z"/></svg>
+Important</div><p>Функция должна более ясно говорить о том, какой конкретный тип
+она возвращает, чем принимает.</p></blockquote><br><hr><br><p>Если вы хотите углубиться в тему, ниже — отличные материалы,
+которые помогут настроить инструменты и разобраться в деталях
+типовой системы Python.</p><ul><li><a href=https://to.digital/typed-python/intro/intro.html>Типизированный Python для профессиональной
+разработчики</a></li><li><a href=https://fastapi.tiangolo.com/python-types/#type-hints-with-metadata-annotations>FastAPI type hints guide (Полезно для
+web-разработчиков)</a></li><li><a href=https://realpython.com/python-type-checking/>RealPython, Type Checking
+Guide</a></li><li><a href=https://github.com/laike9m/Python-Type-Challenges>Упражнения</a></li></ul></div><hr class=end-splitter><div class=share-buttons><span>Share on:</span><div class=share-box><div class="subscribe-banner twitter"><span><svg width="1em" height="1em" viewBox="0 0 14 14"><g fill="none"><g clip-path="url(#SVGScRvgbTy)"><path fill="currentColor" d="M11.025.656h2.147L8.482 6.03 14 13.344H9.68L6.294 8.909l-3.87 4.435H.275l5.016-5.75L0 .657h4.43L7.486 4.71zm-.755 11.4h1.19L3.78 1.877H2.504z"/></g><defs><clipPath id="SVGScRvgbTy"><path fill="#fff" d="M0 0h14v14H0z"/></clipPath></defs></g></svg>
+</span><a href="https://twitter.com/intent/tweet?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f&text=%d0%a2%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20%d0%b2%20Python" target=_blank rel="noopener noreferrer">Twitter</a></div><div class="subscribe-banner reddit"><span><svg width="1.1em" height="1.1em" viewBox="0 0 25 24"><path fill="currentColor" d="M25.418 12v.03c0 .543-.156 1.05-.425 1.479l.007-.012a2.77 2.77.0 01-1.112 1.021l-.016.007c.108.403.17.865.17 1.343v.018-.001a6.33 6.33.0 01-1.518 4.08l.007-.009a10.2 10.2.0 01-4.052 2.936l-.069.024c-1.635.686-3.535 1.085-5.529 1.085L12.728 24h.008l-.146.001c-1.991.0-3.888-.399-5.617-1.121l.096.036a10.26 10.26.0 01-4.101-2.944l-.013-.016a6.3 6.3.0 01-1.51-4.069v-.007q.002-.707.161-1.366l-.008.04a2.86 2.86.0 01-1.156-1.029l-.007-.011a2.8 2.8.0 01-.44-1.512c0-.777.314-1.481.823-1.991a2.7 2.7.0 011.952-.83h.05-.003.039c.799.0 1.519.343 2.019.889l.002.002a13.14 13.14.0 017.296-2.298h.008l1.646-7.39a.48.48.0 01.211-.296l.002-.001a.46.46.0 01.372-.071l-.003-.001 5.234 1.149c.174-.353.435-.639.757-.838l.009-.005c.319-.2.707-.319 1.123-.319.585.0 1.116.235 1.501.617.385.369.624.888.624 1.463v.036-.002.03c0 .578-.239 1.1-.624 1.472l-.001.001a2.1 2.1.0 01-1.504.624 2.12 2.12.0 01-1.497-.617 2.03 2.03.0 01-.617-1.461v-.038.002l-4.738-1.05-1.475 6.694c2.747.02 5.293.865 7.407 2.3l-.047-.03a2.8 2.8.0 012.031-.865c.78.0 1.486.317 1.997.83.509.496.825 1.189.825 1.955v.039V12zM5.929 14.822v.032c0 .576.236 1.097.617 1.471a2.02 2.02.0 001.463.624h.036-.002a2.13 2.13.0 002.128-2.128v-.034c0-.575-.239-1.094-.624-1.462l-.001-.001a2.06 2.06.0 00-1.471-.617h-.034.002A2.13 2.13.0 005.929 14.82v.001zm11.489 5.036a.513.513.0 000-.738.48.48.0 00-.341-.142h-.014.001-.008a.53.53.0 00-.361.142 3.54 3.54.0 01-1.694.876l-.023.004a9.26 9.26.0 01-4.604-.014l.064.014a3.55 3.55.0 01-1.721-.882l.002.002a.53.53.0 00-.361-.142h-.019a.48.48.0 00-.341.142.47.47.0 00-.16.352v.014c0 .146.061.278.16.372a4.2 4.2.0 001.65.957l.03.008a8 8 0 001.695.414l.043.005q.666.064 1.29.064t1.29-.064a8.4 8.4.0 001.796-.437l-.058.019a4.2 4.2.0 001.685-.966l-.002.002zm-.042-2.908h.034c.575.0 1.094-.239 1.462-.624l.001-.001c.381-.374.617-.895.617-1.471v-.034.002a2.13 2.13.0 00-2.113-2.114h-.033c-.576.0-1.097.236-1.471.617a2.02 2.02.0 00-.624 1.463v.036-.002a2.13 2.13.0 002.128 2.128z"/></svg>
+</span><a href="https://www.reddit.com/submit?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f&title=%d0%a2%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20%d0%b2%20Python" target=_blank rel="noopener noreferrer">Reddit</a></div><div class="subscribe-banner telegram"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2.0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08.0.27.02.39.12.1.08.13.19.14.27-.01.06.01.24.0.38"/></svg>
+</span><a href="https://t.me/share/url?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f&text=%d0%a2%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20%d0%b2%20Python" target=_blank rel="noopener noreferrer">Telegram</a></div><div class="subscribe-banner facebook"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55.0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95"/></svg>
+</span><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f" target=_blank rel="noopener noreferrer">Facebook</a></div><div class="subscribe-banner linkedin"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm-.5 15.5v-5.3a3.26 3.26.0 00-3.26-3.26c-.85.0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4.0 011.4 1.4v4.93zM6.88 8.56a1.68 1.68.0 001.68-1.68c0-.93-.75-1.69-1.68-1.69A1.69 1.69.0 005.19 6.88c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+</span><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f" target=_blank rel="noopener noreferrer">LinkedIn</a></div><div class="subscribe-banner hackernews"><span><svg width="1.1em" height="1.1em" viewBox="0 0 512 512"><path fill="currentColor" d="M32 32v448h448V32zm249.67 250.83v84H235v-84l-77-140h55l46.32 97.54 44.33-97.54h52.73z"/></svg>
+</span><a href="https://news.ycombinator.com/submitlink?u=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f&t=%d0%a2%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20%d0%b2%20Python" target=_blank>Hacker News</a></div><div class="subscribe-banner bluesky"><span><svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327.0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04.0 4.615.0 3.883.0.213 3.217 1.366 5.202 2.857"/></svg>
+</span><a href="https://bsky.app/intent/compose?text=%D0%A2%D0%B8%D0%BF%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F+%D0%B2+Python+https%3A%2F%2Falchemmist.xyz%2Fru%2Farticles%2Ftyping-python%2F" target=_blank rel="noopener noreferrer">Bluesky</a></div><div class="subscribe-banner mastodon"><span><svg width="1.1em" height="1.1em" viewBox="0 0 24 24"><path fill="currentColor" d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792.0 11.813.0h-.03c-3.98.0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38q.398-.092.786-.213c.585-.184 1.27-.39 1.774-.753a.06.06.0 00.023-.043v-1.809a.05.05.0 00-.02-.041.05.05.0 00-.046-.01 20.3 20.3.0 01-4.709.545c-2.73.0-3.463-1.284-3.674-1.818a5.6 5.6.0 01-.319-1.433.053.053.0 01.066-.054c1.517.363 3.072.546 4.632.546.376.0.75.0 1.125-.01 1.57-.044 3.224-.124 4.768-.422q.059-.011.11-.024c2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545m-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23.0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112.0-1.668.668-1.67 1.977v6.218H4.822V8.102q0-1.965 1.011-3.12c.696-.77 1.608-1.164 2.74-1.164 1.311.0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13.0 2.043.395 2.74 1.164q1.012 1.155 1.012 3.12z"/></svg>
+</span><a href="https://mastodon.social/share?text=%d0%a2%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20%d0%b2%20Python%20https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftyping-python%2f" target=_blank rel="noopener noreferrer">Mastodon</a></div></div></div><hr class=end-splitter><div id=remark42></div><hr class=end-splitter></article></main><footer><p>© 2025-2026 alchemmist.xyz</p><div class=footer-info-box><div class=footer-link><a href=https://www.avito.ru/moskva/predlozheniya_uslug/prepodavatel_programmirovaniya_na_python_2556461612>Teaching</a></div><div class=footer-link><a href=https://t.me/alchemmist>Telegram</a></div><div class=footer-link><a href=https://github.com/alchemmist>GitHub</a></div><div class=footer-link><a href=https://www.linkedin.com/in/alchemmist/>LinkedIn</a></div><div class=footer-link><a href=https://github.com/alchemmist/blog>OpenSource</a></div></div></footer><script src=/hugo-content/runtime.min.d609480054dde0249d57b2cde677efba3cc375665bea16681b5865aaa96d9eb7.js integrity="sha256-1glIAFTd4CSdV7LN5nfvujzDdWZb6hZoG1hlqqltnrc=" data-hc-runtime data-zoom=/hugo-content/lib/zoom.js data-math=/hugo-content/lib/mathjax defer></script></body></html>

@@ -1,0 +1,688 @@
+<!doctype html><html lang=ru><head><meta charset=UTF-8><link href=https://umami.alchemmist.xyz rel=preconnect crossorigin><link href=https://cdn.jsdelivr.net rel=preconnect crossorigin><script src=https://alchemmist.xyz/umami.min.8e986477a0c6c4bfcfa2c669e49c23b840df6e118285a6a06f7bfa300dc00540.js data-website-id=10c310bd-96d9-4521-a366-c7ff4a78bce4 integrity="sha256-jphkd6DGxL/PosZp5JwjuEDfbhGChaagb3v6MA3ABUA=" defer></script><script src=https://alchemmist.xyz/main.min.843f372d1b3d9dbfadf136b3c797051c334afadf9da856ad0a066801c6870c3e.js integrity="sha256-hD83LRs9nb+t8Tazx5cFHDNK+t+dqFatCgZoAcaHDD4=" defer></script><link rel=preload href=/assets/fonts/couriercyrps.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/assets/fonts/couriercyrps_bold.woff2 as=font type=font/woff2 crossorigin><title>Тестирование на Python — personal blog of Anton Grishin</title><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="Эта статья-интенсив по тестированию на Python объясняет, зачем нужны автотесты, какие виды тестов существуют, и как строится пирамида тестирования. Вы …"><meta name=author content="alchemmist"><link rel=canonical href=https://alchemmist.xyz/ru/articles/testing-in-python/><meta property="og:title" content="Тестирование на Python - alchemmist"><meta property="og:description" content="
+        Эта статья-интенсив по тестированию на Python объясняет, зачем нужны автотесты, какие виды тестов существуют, и как строится пирамида тестирования. Вы …
+      "><meta property="og:logo" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBjbGlwLXBhdGg9InVybCgjYSkiPjxwYXRoIGQ9Ik02My4zMTggNDcyLjU5NGMtMTkuNjc1LS4zNTItNjAuNTI2IDIyLjcwMi02My4yNC0yMy4wMTUtMi4xNC0zNi4wMzYgMzguNjg1LTI0LjQzNyA2My4wNDQtMjkuNTUyIDE2LjctMy41MDkgNDUuNTg3LTEwLjI5NCA0Ni4zNy0xNy45MjcgMy44MjMtMzcuNjAxIDMwLjEtNzguNTgzLTYuMjc2LTExMy40OTctMTkuMjQ0LTE4LjQ3NS00MS45MzQtMzMuNTgzLTU5LjY5LTUzLjI1OC02LjIyNC02Ljg4OS01LjM2My0yMy45ODEtMS42OTctMzQuMjQ5IDEuNTkyLTQuNDYyIDE4LjQxLTMuNzMyIDI4LjM3OC00Ljc3NSAyLjMyMi0uMjQ4IDUuMDc1IDEuNjQ0IDcuMzIgMy4wNCAyMi40MDEgMTQuMDUxIDUxLjExOCA0NC43MzggNjUuODA5IDM5LjAzNyAzNS41OTMtMTMuNzc4IDY1LjU2Mi00My4zNjkgOTUuNTQ0LTY5LjIyOSA2LjM0MS01LjQ2NiA1Ljk2My0yMi44NzEgMy4zOC0zMy40OTItMy4wNTMtMTIuNTY0LTE0LjE4My0yMy4xMTktMTcuMzUzLTM1LjY4NC0yLjE3OS04LjYyNCAxLjk5Ni0xOS43OCA2LjIyMy0yOC4zNzcuOTI3LTEuODkyIDE2LjE5Mi0uMTgzIDIxLjMyIDQuMDk3IDE2LjMzNSAxMy42MiAyOS4wOTUgMzIuNDIyIDQ2LjkxNyA0My4wNjggMTQuMjIyIDguNDY4IDM1LjAxOSAxMi45NTYgNTAuNTQ1IDkuMjkgNy44OC0xLjg2NiAxMi44NTEtMjUuMjg2IDE1LjA1Ni0zOS41OTggMi44MTgtMTguMzA1LS40OTYtMzcuNjQxIDIuOTQ5LTU1Ljc1IDEuNTI2LTguMDEyIDEzLjYwOC0xOS45NzYgMjAuMTQ1LTE5LjUyIDcuNzExLjUzNiAxOC4zNDQgMTEuNDE3IDIxLjA0NSAxOS45MjQgNC43MzYgMTQuOTY1IDUuOTg4IDMxLjU2IDUuODk3IDQ3LjQ2NS0uMjA5IDM4LjAyIDE2LjU1NyA1Ny4zMDMgNTQuODUgNjUuNzMyIDM1LjA4NCA3LjcxMSA2MC40NDggOC40MDIgNzcuODUzLTI5LjUyNiA5Ljc1OS0yMS4yOCAyNi42NDItMzkuODk4IDQyLjk5LTU3LjE4NiA1LjQ0MS01Ljc1MyAyMS41NDEtNy44NTQgMjguNDE3LTMuOTY2IDYuMzggMy42MTQgMTIuMDU2IDE5LjYyMyA5LjE4NSAyNi40MzQtMTEuMzUxIDI2Ljg2NC0yNy41NDIgNTEuNjUzLTM5LjExNSA3OC40MzktNS41MzIgMTIuNzk5LTExLjUzNCAzMy4xMjctNS40OTMgNDEuNjk5IDE2LjMwOSAyMy4wOTMgMzEuOTc5IDEuODc5IDQ2LjQ0OC03LjgwMiAyMi4xNjctMTQuODA5IDQzLjQ0Ny0zMC45ODcgNjYuMTc1LTQ0LjgwNCA1LjM2Mi0zLjI3NSAxOS42ODgtMi4xMDEgMjEuNzExIDEuNTUyIDQuMzU3IDcuODgxIDcuODU0IDIxLjYzMyAzLjc5NiAyNy43NzgtMTEuNTczIDE3LjU0OC0yNi4yNjQgMzMuMzM1LTQxLjMyIDQ4LjE5Ni0xNC45NzggMTQuODA5LTQ0LjAwOCAyNi40MjEtNDUuNTQ4IDQxLjU5NC0zLjY3OSAzNi4xOTMgNC4wODQgNzMuODYgMTAuNDEyIDExMC4zNzkuODIyIDQuNzIzIDIwLjgxIDkuNjE2IDMxLjI4NyA4LjUwNyAzMS43MTgtMy4zNCA2My4wMTgtMTEuNTczIDk0Ljc0OS0xMy41NTYgOS42NTQtLjYgMjcuMzIgMTEuODYgMjguNDU1IDIwLjExOSAxLjMxOCA5LjUzNy05LjkwMiAyOC40My0xOC41NzkgMzAuMzg3LTM1Ljk4NCA4LjExNS03My4wNTEgMTUuMDA0LTEwOS43MzkgMTUuMDk1LTIyLjU5OC4wNjYtMzkuMjQ2IDMuMjM2LTM5LjMxMiAyNS41MjEtLjAyNiAxMC4yNDIgMTUuMjI2IDI0LjQxMSAyNi44MTIgMjkuOTk1IDIyLjE1NCAxMC42MzMgNjUuNzQ1IDMuNjUzIDU2LjcwMyA0MC4wNjgtOS43OTggMzkuNTA3LTQ4Ljg2MSAxNy40ODMtNzUuODY5IDEzLjYzNC0yNC44ODEtMy41NDktNDYuMi00LjU0LTY1LjA2NiAxNy43MzEtMTkuMzQ5IDIyLjg1OS0yMi42NzYgNDAuMDk0IDQuMDQ0IDU4LjgzIDE3LjQzMSAxMi4yMjUgMzUuMTUgMjUuMjcyIDQ4LjY1MyA0MS4zNzIgNi42NjcgNy45NDYgOS41MTIgMjguMDEzIDQuMTc1IDM0LjczMi01LjkyMyA3LjQ1LTI2LjQ4NSAxMS44Ni0zNC44MDkgNy4xNzYtMjUuMjczLTE0LjE5NS00OS4zNDUtMzEuNjI2LTcwLjcyOS01MS4yMzYtMTcuNjE0LTE2LjE1My0zMi42MzEtMjMuNDA3LTU2LjY2NC0xMy43OTEtMjcuODgyIDExLjE2OC0yMy4yODkgMzEuNjY1LTIxLjMwNiA1My4wMzcgMi4yMDUgMjMuNjkzIDUuNjQ5IDQ3LjUzIDQuNjg0IDcxLjE0Ni0uMjg3IDYuOTY3LTEzLjIzIDE4LjA4My0yMS4xNjIgMTguODAxLTguMDI1Ljc0My0yMC44MTEtNy4wODUtMjQuNjg2LTE0LjY1Mi01Ljc4LTExLjI2LTQuNTkyLTI1Ljg3My04LjE1NC0zOC41NjgtNy41MDItMjYuNzA3IDE1LjgyNi02Ny4xMDEtMzcuMzU0LTczLjYyNS00Ny45NzUtNS44ODQtNDkuODAxIDI3LjcxMi01OC45MDggNTcuODM4LTMuMDE0IDkuOTk0LTYuNTUgMjAuNjI4LTEyLjkzIDI4LjQ5NS00LjAzMiA0Ljk3MS0xNC40MDQgOC4zMjQtMjAuNzA2IDYuOTE1LTYuMDkzLTEuMzU3LTE1LjE0OC05LjgxMS0xNS4wNTYtMTUuMDE3LjM1Mi0yMS4wNDUgNC44MjctNDIuMDEyIDUuNjEtNjMuMDk2LjU0OC0xNC42NzggMi41OTYtMzMuMzIzLTUuMDM2LTQzLjM1Ni0xMi40OTktMTYuNDY1LTMxLjM5Mi0zNS44MDEtNDkuMzMyLTM3Ljc0NS0xMi44MjUtMS4zODMtMjguODA4IDIzLjQwNi00Mi44MiAzNy4xMTktOS40OTkgOS4zMTYtMTYuNjIyIDIxLjc2My0yNy40MjUgMjguNzgyLTcuNTY4IDQuOTE5LTI1LjIzNCA3LjQyNC0yOC4zNjUgMy4zNC02Ljc5OC04Ljg4NS0xMi43MzQtMjQuOTcyLTkuMDE2LTM0LjAwMSA3Ljk3Mi0xOS4zNzUgMjAuNzk4LTM3LjM2NyAzNC4zNDEtNTMuNjg5IDIwLjA3OS0yNC4xODkgMzMuOTM1LTQ2LjEwOSAxMi4yMjUtNzguMDM1LTIwLjQwNi0zMC4wNDgtMTguMjc5LTMxLjQ4My04MC43NjItMjQuNzl6bTUxNC40NzYtMTAyLjcwN2MtLjE3LTY0LjI0NC0xNi44ODMtOTYuMDQtNTcuOTA0LTEzMy43NzMtNzEuMDAyLTY1LjM0LTIyMC45OC00My41NjQtMjgxLjExNCAzLjEzMi01OS41MDggNDYuMjI2LTc1LjAzNCAxMzEuMDA2LTQzLjMzIDIxMS40OTQgMzcuMDY3IDk0LjE0OSAxMTIuMDYzIDE1MS4yODIgMTkwLjExMSAxNDQuNjkzIDcuOTQ1LS42NzggMTUuODY1LTIuMDg3IDIzLjY4LTMuNzMxIDEwNC4zMjUtMjIuMDI0IDE2OC44NTctMTA3LjAxMyAxNjguNTU3LTIyMS44MTV6IiBmaWxsPSIjMDAwIi8+PC9nPjxkZWZzPjxjbGlwUGF0aCBpZD0iYSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg4MDB2ODAwSDB6Ii8+PC9jbGlwUGF0aD48L2RlZnM+PC9zdmc+Cg=="><meta property="og:image" content="https://alchemmist.xyz/og/bg_hu_d9364fc39e252820.png"><meta property="og:image:type" content="image/png"><meta property="og:url" content="https://alchemmist.xyz/ru/articles/testing-in-python/"><meta property="og:type" content="article"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Тестирование на Python - alchemmist"><meta name=twitter:description content="
+        Эта статья-интенсив по тестированию на Python объясняет, зачем нужны автотесты, какие виды тестов существуют, и как строится пирамида тестирования. Вы познакомитесь с подходом TDD и циклом Red -> Green -> Refactor, узнаете, когда использовать мок-объекты, а когда нет, и получите практические навыки работы с pytest — от юнит-тестов до интеграционных и E2E-тестов. Примеры кода, рекомендации по структуре тестов и советы по качественной архитектуре тестового покрытия помогут вам начать писать надёжный и поддерживаемый Python-код с тестами.
+      "><meta name=twitter:image content="https://alchemmist.xyz/og/bg_hu_d9364fc39e252820.png"><meta name=twitter:site content="@alchemmist_blog"><link rel=preload href=/hugo-content/fonts/cmu.serif-roman.7b78810e9e0c44d1088e837c8efba0a8e58f46330b93bf3dd49e86ae1d2f6c47.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/hugo-content/fonts/JetBrainsMono-Regular.4c2c9a3c860551a0ed869ede22f5463d835515324d358437c54335483877b53c.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=/hugo-content/content.min.b27399bef7297e69096cbef2e940c3b46c565c199752cc639fc23c2d50885a63.css integrity="sha256-snOZvvcpfmkJbL7y6UDDtGxWXBmXUsxjn8I8LVCIWmM="><link rel=stylesheet href=https://alchemmist.xyz/style.min.4f6a0d20c2c058ca856afde6fd60d1c3ca69fbba88787b0c3a057a1c57062e0b.css integrity="sha256-T2oNIMLAWMqFav3m/WDRw8pp+7qIeHsMOgV6HFcGLgs="><link rel=icon href=/favicon.ico type=image/x-icon sizes="16x16 32x32 48x48"><link href=/_pagefind/pagefind-ui.css rel=stylesheet media=print onload='this.media="all"'><script src=/_pagefind/pagefind-ui.js defer></script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"alchemmist","url":"https://alchemmist.xyz/"},"dateModified":"2026-02-12T11:07:00+03:00","datePublished":"2026-02-12T11:07:00+03:00","description":"Эта статья-интенсив по тестированию на Python объясняет, зачем нужны автотесты, какие виды тестов существуют, и как строится пирамида тестирования. Вы познакомитесь с подходом TDD и циклом Red -\u003e Green -\u003e Refactor, узнаете, когда использовать мок-объекты, а когда нет, и получите практические навыки работы с pytest — от юнит-тестов до интеграционных и E2E-тестов. Примеры кода, рекомендации по структуре тестов и советы по качественной архитектуре тестового покрытия помогут вам начать писать надёжный и поддерживаемый Python-код с тестами.","headline":"Тестирование на Python","image":"https://alchemmist.xyz/og/bg_hu_d9364fc39e252820.png","inLanguage":"ru","mainEntityOfPage":{"@id":"https://alchemmist.xyz/ru/articles/testing-in-python/","@type":"WebPage"},"publisher":{"@type":"Person","name":"alchemmist","url":"https://alchemmist.xyz/"},"url":"https://alchemmist.xyz/ru/articles/testing-in-python/"}</script><meta data-pagefind-filter=Language[lang] lang=Русский><meta name=keywords content="python,testing,eosp"><script>window.remark_config={host:"https://remark42.alchemmist.xyz",site_id:"alchemmist",components:["embed"],no_footer:!0,simpe_view:!0}</script><script src=https://remark42.alchemmist.xyz/web/embed.js defer></script></head><body><span data-pagefind-meta=image[data-src] data-src=/og/bg_hu_d9364fc39e252820.png></span>
+<span data-pagefind-meta=image_alt[data-alt] data-alt="Тестирование на Python"></span>
+<button id=report-typo>Report</button><div id=shortcut-overlay></div><div id=shortcut-modal><h3>Keyboard Shortcuts</h3><ul id=shortcut-list></ul><div class=close-btn>Close</div></div><div id=search-modal class=search-modal><div class=search-modal-content><div id=search-hidden></div></div></div><div id=moss-loader style=display:none;position:fixed;inset:0;background:#000;color:#fff;font-family:monospace;z-index:999></div><header><button class=burger aria-label="Открыть меню">
+<img class=no-zoom alt=log loading=lazy src="data:image/svg+xml,%3Csvg%20width=%22800%22%20height=%22800%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg%20clip-path=%22url(%23a)%22%3E%3Cpath%20d=%22M63.318%20472.594c-19.675-.352-60.526%2022.702-63.24-23.015-2.14-36.036%2038.685-24.437%2063.044-29.552%2016.7-3.509%2045.587-10.294%2046.37-17.927%203.823-37.601%2030.1-78.583-6.276-113.497-19.244-18.475-41.934-33.583-59.69-53.258-6.224-6.889-5.363-23.981-1.697-34.249%201.592-4.462%2018.41-3.732%2028.378-4.775%202.322-.248%205.075%201.644%207.32%203.04%2022.401%2014.051%2051.118%2044.738%2065.809%2039.037%2035.593-13.778%2065.562-43.369%2095.544-69.229%206.341-5.466%205.963-22.871%203.38-33.492-3.053-12.564-14.183-23.119-17.353-35.684-2.179-8.624%201.996-19.78%206.223-28.377.927-1.892%2016.192-.183%2021.32%204.097%2016.335%2013.62%2029.095%2032.422%2046.917%2043.068%2014.222%208.468%2035.019%2012.956%2050.545%209.29%207.88-1.866%2012.851-25.286%2015.056-39.598%202.818-18.305-.496-37.641%202.949-55.75%201.526-8.012%2013.608-19.976%2020.145-19.52%207.711.536%2018.344%2011.417%2021.045%2019.924%204.736%2014.965%205.988%2031.56%205.897%2047.465-.209%2038.02%2016.557%2057.303%2054.85%2065.732%2035.084%207.711%2060.448%208.402%2077.853-29.526%209.759-21.28%2026.642-39.898%2042.99-57.186%205.441-5.753%2021.541-7.854%2028.417-3.966%206.38%203.614%2012.056%2019.623%209.185%2026.434-11.351%2026.864-27.542%2051.653-39.115%2078.439-5.532%2012.799-11.534%2033.127-5.493%2041.699%2016.309%2023.093%2031.979%201.879%2046.448-7.802%2022.167-14.809%2043.447-30.987%2066.175-44.804%205.362-3.275%2019.688-2.101%2021.711%201.552%204.357%207.881%207.854%2021.633%203.796%2027.778-11.573%2017.548-26.264%2033.335-41.32%2048.196-14.978%2014.809-44.008%2026.421-45.548%2041.594-3.679%2036.193%204.084%2073.86%2010.412%20110.379.822%204.723%2020.81%209.616%2031.287%208.507%2031.718-3.34%2063.018-11.573%2094.749-13.556%209.654-.6%2027.32%2011.86%2028.455%2020.119%201.318%209.537-9.902%2028.43-18.579%2030.387-35.984%208.115-73.051%2015.004-109.739%2015.095-22.598.066-39.246%203.236-39.312%2025.521-.026%2010.242%2015.226%2024.411%2026.812%2029.995%2022.154%2010.633%2065.745%203.653%2056.703%2040.068-9.798%2039.507-48.861%2017.483-75.869%2013.634-24.881-3.549-46.2-4.54-65.066%2017.731-19.349%2022.859-22.676%2040.094%204.044%2058.83%2017.431%2012.225%2035.15%2025.272%2048.653%2041.372%206.667%207.946%209.512%2028.013%204.175%2034.732-5.923%207.45-26.485%2011.86-34.809%207.176-25.273-14.195-49.345-31.626-70.729-51.236-17.614-16.153-32.631-23.407-56.664-13.791-27.882%2011.168-23.289%2031.665-21.306%2053.037%202.205%2023.693%205.649%2047.53%204.684%2071.146-.287%206.967-13.23%2018.083-21.162%2018.801-8.025.743-20.811-7.085-24.686-14.652-5.78-11.26-4.592-25.873-8.154-38.568-7.502-26.707%2015.826-67.101-37.354-73.625-47.975-5.884-49.801%2027.712-58.908%2057.838-3.014%209.994-6.55%2020.628-12.93%2028.495-4.032%204.971-14.404%208.324-20.706%206.915-6.093-1.357-15.148-9.811-15.056-15.017.352-21.045%204.827-42.012%205.61-63.096.548-14.678%202.596-33.323-5.036-43.356-12.499-16.465-31.392-35.801-49.332-37.745-12.825-1.383-28.808%2023.406-42.82%2037.119-9.499%209.316-16.622%2021.763-27.425%2028.782-7.568%204.919-25.234%207.424-28.365%203.34-6.798-8.885-12.734-24.972-9.016-34.001%207.972-19.375%2020.798-37.367%2034.341-53.689%2020.079-24.189%2033.935-46.109%2012.225-78.035-20.406-30.048-18.279-31.483-80.762-24.79zm514.476-102.707c-.17-64.244-16.883-96.04-57.904-133.773-71.002-65.34-220.98-43.564-281.114%203.132-59.508%2046.226-75.034%20131.006-43.33%20211.494%2037.067%2094.149%20112.063%20151.282%20190.111%20144.693%207.945-.678%2015.865-2.087%2023.68-3.731%20104.325-22.024%20168.857-107.013%20168.557-221.815z%22%20fill=%22%23000%22/%3E%3C/g%3E%3Cdefs%3E%3CclipPath%20id=%22a%22%3E%3Cpath%20fill=%22%23fff%22%20d=%22M0%200h8e2v8e2H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E" class=icon></button><div class=header-inner><a href=/><div class=header-container id=header-left><img class="header-logo no-zoom" alt=log loading=lazy src="data:image/svg+xml,%3Csvg%20width=%22800%22%20height=%22800%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg%20clip-path=%22url(%23a)%22%3E%3Cpath%20d=%22M63.318%20472.594c-19.675-.352-60.526%2022.702-63.24-23.015-2.14-36.036%2038.685-24.437%2063.044-29.552%2016.7-3.509%2045.587-10.294%2046.37-17.927%203.823-37.601%2030.1-78.583-6.276-113.497-19.244-18.475-41.934-33.583-59.69-53.258-6.224-6.889-5.363-23.981-1.697-34.249%201.592-4.462%2018.41-3.732%2028.378-4.775%202.322-.248%205.075%201.644%207.32%203.04%2022.401%2014.051%2051.118%2044.738%2065.809%2039.037%2035.593-13.778%2065.562-43.369%2095.544-69.229%206.341-5.466%205.963-22.871%203.38-33.492-3.053-12.564-14.183-23.119-17.353-35.684-2.179-8.624%201.996-19.78%206.223-28.377.927-1.892%2016.192-.183%2021.32%204.097%2016.335%2013.62%2029.095%2032.422%2046.917%2043.068%2014.222%208.468%2035.019%2012.956%2050.545%209.29%207.88-1.866%2012.851-25.286%2015.056-39.598%202.818-18.305-.496-37.641%202.949-55.75%201.526-8.012%2013.608-19.976%2020.145-19.52%207.711.536%2018.344%2011.417%2021.045%2019.924%204.736%2014.965%205.988%2031.56%205.897%2047.465-.209%2038.02%2016.557%2057.303%2054.85%2065.732%2035.084%207.711%2060.448%208.402%2077.853-29.526%209.759-21.28%2026.642-39.898%2042.99-57.186%205.441-5.753%2021.541-7.854%2028.417-3.966%206.38%203.614%2012.056%2019.623%209.185%2026.434-11.351%2026.864-27.542%2051.653-39.115%2078.439-5.532%2012.799-11.534%2033.127-5.493%2041.699%2016.309%2023.093%2031.979%201.879%2046.448-7.802%2022.167-14.809%2043.447-30.987%2066.175-44.804%205.362-3.275%2019.688-2.101%2021.711%201.552%204.357%207.881%207.854%2021.633%203.796%2027.778-11.573%2017.548-26.264%2033.335-41.32%2048.196-14.978%2014.809-44.008%2026.421-45.548%2041.594-3.679%2036.193%204.084%2073.86%2010.412%20110.379.822%204.723%2020.81%209.616%2031.287%208.507%2031.718-3.34%2063.018-11.573%2094.749-13.556%209.654-.6%2027.32%2011.86%2028.455%2020.119%201.318%209.537-9.902%2028.43-18.579%2030.387-35.984%208.115-73.051%2015.004-109.739%2015.095-22.598.066-39.246%203.236-39.312%2025.521-.026%2010.242%2015.226%2024.411%2026.812%2029.995%2022.154%2010.633%2065.745%203.653%2056.703%2040.068-9.798%2039.507-48.861%2017.483-75.869%2013.634-24.881-3.549-46.2-4.54-65.066%2017.731-19.349%2022.859-22.676%2040.094%204.044%2058.83%2017.431%2012.225%2035.15%2025.272%2048.653%2041.372%206.667%207.946%209.512%2028.013%204.175%2034.732-5.923%207.45-26.485%2011.86-34.809%207.176-25.273-14.195-49.345-31.626-70.729-51.236-17.614-16.153-32.631-23.407-56.664-13.791-27.882%2011.168-23.289%2031.665-21.306%2053.037%202.205%2023.693%205.649%2047.53%204.684%2071.146-.287%206.967-13.23%2018.083-21.162%2018.801-8.025.743-20.811-7.085-24.686-14.652-5.78-11.26-4.592-25.873-8.154-38.568-7.502-26.707%2015.826-67.101-37.354-73.625-47.975-5.884-49.801%2027.712-58.908%2057.838-3.014%209.994-6.55%2020.628-12.93%2028.495-4.032%204.971-14.404%208.324-20.706%206.915-6.093-1.357-15.148-9.811-15.056-15.017.352-21.045%204.827-42.012%205.61-63.096.548-14.678%202.596-33.323-5.036-43.356-12.499-16.465-31.392-35.801-49.332-37.745-12.825-1.383-28.808%2023.406-42.82%2037.119-9.499%209.316-16.622%2021.763-27.425%2028.782-7.568%204.919-25.234%207.424-28.365%203.34-6.798-8.885-12.734-24.972-9.016-34.001%207.972-19.375%2020.798-37.367%2034.341-53.689%2020.079-24.189%2033.935-46.109%2012.225-78.035-20.406-30.048-18.279-31.483-80.762-24.79zm514.476-102.707c-.17-64.244-16.883-96.04-57.904-133.773-71.002-65.34-220.98-43.564-281.114%203.132-59.508%2046.226-75.034%20131.006-43.33%20211.494%2037.067%2094.149%20112.063%20151.282%20190.111%20144.693%207.945-.678%2015.865-2.087%2023.68-3.731%20104.325-22.024%20168.857-107.013%20168.557-221.815z%22%20fill=%22%23000%22/%3E%3C/g%3E%3Cdefs%3E%3CclipPath%20id=%22a%22%3E%3Cpath%20fill=%22%23fff%22%20d=%22M0%200h8e2v8e2H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E" class=icon></div></a><div class=header-container></div></div><nav class=side-menu><ul><li><a href=/>Home</a></li><li><a href=/search/>Search</a></li><li><a href=/articles/>Articles</a></li><li><a href=/essays/>Essays</a></li><li><a href=/cv/>CV</a></li><li><a href=/books/>Books</a></li><li><a href=/ru/poetry/>Poetry</a></li><li><a href=/updates/>Updates</a></li></ul></nav><div class=overlay></div></header><main class=base-container><article><h1 data-pagefind-meta=title>Тестирование на Python</h1><p class=article-date>12-02-2026</p><div class=article-header><p class=article-topics><span id=tags-title>Tags:</span>
+<code><a class=python href=/ru/tags/python/>python</a></code>
+<code><a class=testing href=/ru/tags/testing/>testing</a></code>
+<code><a class=eosp href=/ru/tags/eosp/>eosp</a></code></p><div class=subscribe-header-block><span id=tags-title>Subscribe:</span><div class="subscribe-banner telegram"><span><svg width="1.1em" height="1.1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2.0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08.0.27.02.39.12.1.08.13.19.14.27-.01.06.01.24.0.38"/></svg>
+</span><a title="Join to my Telegram public channel" target=_blank href=https://t.me/alchemmist_blog>Telegram</a></div></div></div><hr><div class=hc-content><p>Эта статья-интенсив по тестированию на Python подробно объясняет,
+зачем нужны автотесты, какие виды тестов существуют, и как
+строится пирамида тестирования. Вы познакомитесь с подходом TDD
+и циклом Red -> Green -> Refactor, узнаете, когда использовать
+мок-объекты, а когда нет, и получите практические навыки работы
+с pytest — от юнит-тестов до интеграционных и E2E-тестов. Примеры
+кода, рекомендации по структуре тестов и советы по качественной
+архитектуре тестового покрытия помогут вам начать писать надёжный
+и поддерживаемый Python-код с тестами.</p><h2 id=правильное-отношение-к-тестам><a class=link href=#%d0%bf%d1%80%d0%b0%d0%b2%d0%b8%d0%bb%d1%8c%d0%bd%d0%be%d0%b5-%d0%be%d1%82%d0%bd%d0%be%d1%88%d0%b5%d0%bd%d0%b8%d0%b5-%d0%ba-%d1%82%d0%b5%d1%81%d1%82%d0%b0%d0%bc>#
+</a>Правильное отношение к тестам</h2><p>Вокруг тестов в Python, да и не только, много лишней драматургии.
+Обычно есть два крайних мнения. Первое звучит как: &ldquo;без
+стопроцентного покрытия вы не разработчик&rdquo;. Второе как: &ldquo;мы
+стартап, нам не до тестов&rdquo;. Оба подхода, конечно, имеют право на
+существование, но ведут, как правило не туда. В первом случае,
+погоня за стопроцентным покрытим с высокой вероятностью может
+привести к мусорным тестам, так как метрика покрытия (<em>как бы она
+не вычисляллась</em>) не идеальна. Например, никто не запрещяет через
+рефликисю получить все возможные объекты в коде, инстанцировать
+их, и вообще ничего не проверять, получив стопроцентное покрытие.
+Во втором случае, со временем процесс разработки будет становится
+все сложнее, а DE (developer experience) ухудшаться из-за рочных
+проверок &ldquo;на каждый чих&rdquo;.</p><p>Зрелый взгляд на тестирование куда проще. У нас есть система,
+которая меняется. У этой системы есть цена ошибки. У этой же
+системы есть стоимость проверки. Мы хотим снизить цену ошибки при
+вменяемой стоимости проверки. Автотесты решают именно эту задачу.</p><p>Важно понимать, что тесты не делают код безошибочным. Они делают
+ошибки быстрыми, локализуемыми и дешевыми в исправлении. Когда
+ошибка ловится на ноутбуке разработчика через двадцать секунд после
+изменения, это одна экономика. Когда ошибка ловится через два дня
+в продакшене у реальных пользователей, это почти всегда дороже.</p><h2 id=зачем-автотесты-на-практике><a class=link href=#%d0%b7%d0%b0%d1%87%d0%b5%d0%bc-%d0%b0%d0%b2%d1%82%d0%be%d1%82%d0%b5%d1%81%d1%82%d1%8b-%d0%bd%d0%b0-%d0%bf%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%ba%d0%b5>#
+</a>Зачем автотесты на практике</h2><p>Чаще всего называют три причины. Защита от регрессий, документация
+поведения и уверенность при рефакторинге. Это правильные слова,
+но чтобы они не были абстрактными, нужно приземлить их на реальные
+сценарии.</p><p>Представим сервис заказов. В него добавляют поддержку промокодов.
+Разработчик изменяет логику расчета итоговой цены и случайно
+ломает правило бесплатной доставки для VIP-клиентов. Если тестов
+нет, баг уезжает в прод, поддержка получает жалобы, менеджер
+поднимает инцидент, команда срочно откатывает релиз. Если тесты
+есть, падает конкретный тест расчета доставки, и проблема
+решается до релиза.</p><p>Документация поведения в тестах особенно заметна в долгоживущих
+проектах. Через полгода после запуска фичи никто уже не помнит,
+почему именно в случае отмененного заказа и частичного возврата
+комиссия пересчитывается определенным образом. Тест с понятным
+названием и явным assertion отвечает на этот вопрос быстрее, чем
+любой коммит в истории.</p><p>Уверенность при рефакторинге вообще стоит считать отдельной
+инженерной валютой. Код без рефакторинга стареет и тянет проект
+вниз. Код с рефакторингом без тестов превращается в поле
+экспериментов с высоким риском. Код с тестами позволяет улучшать
+архитектуру постепенно и безопасно.</p><h2 id=что-именно-мы-тестируем-уровни-и-назначение><a class=link href=#%d1%87%d1%82%d0%be-%d0%b8%d0%bc%d0%b5%d0%bd%d0%bd%d0%be-%d0%bc%d1%8b-%d1%82%d0%b5%d1%81%d1%82%d0%b8%d1%80%d1%83%d0%b5%d0%bc-%d1%83%d1%80%d0%be%d0%b2%d0%bd%d0%b8-%d0%b8-%d0%bd%d0%b0%d0%b7%d0%bd%d0%b0%d1%87%d0%b5%d0%bd%d0%b8%d0%b5>#
+</a>Что именно мы тестируем: уровни и назначение</h2><p>Слово &ldquo;тест&rdquo; без указания уровня мало что означает. Один тест
+может проверять <a href=https://ru.wikipedia.org/wiki/%D0%A7%D0%B8%D1%81%D1%82%D0%BE%D1%82%D0%B0_%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%B8>чистую
+функцию</a>
+за миллисекунды, другой гонять браузерный сценарий несколько
+минут. И это нормально, если мы понимаем, зачем каждый из них
+нужен.</p><p>Юнит-тест проверяет маленький фрагмент поведения в изоляции.
+Обычно это функция или небольшой класс без обращения к сети,
+диску и базе данных. Главная ценность юнита в скорости и точности
+сигнала. Если он упал, область поиска проблемы очень узкая.</p><p>Интеграционный тест проверяет стык нескольких модулей или слоев.
+Обычно здесь уже участвуют реальные адаптеры, БД, очередь,
+внешний HTTP-клиент через тестовый стенд. Такой тест медленнее,
+но он ловит ошибки контрактов и конфигураций, которые юнитами не
+поймать.</p><p>E2E тест проверяет сквозной пользовательский путь. Это не тест
+метода. Это тест бизнес-сценария целиком. Например,
+&ldquo;регистрация -> подтверждение почты -> создание заказа ->
+оплата&rdquo;. Такие тесты самые дорогие в поддержке, но на даже
+небольшое их количество, покрывающее критические участки системы,
+дают большую увернность в надёжности.</p><p>Регрессионные тесты не отдельный технический уровень,
+а назначение. Любой тест становится регрессионным, когда он
+защищает уже согласованное поведение от повторной поломки.</p><h2 id=пирамида-тестирования-как-модель-затрат><a class=link href=#%d0%bf%d0%b8%d1%80%d0%b0%d0%bc%d0%b8%d0%b4%d0%b0-%d1%82%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d1%8f-%d0%ba%d0%b0%d0%ba-%d0%bc%d0%be%d0%b4%d0%b5%d0%bb%d1%8c-%d0%b7%d0%b0%d1%82%d1%80%d0%b0%d1%82>#
+</a>Пирамида тестирования как модель затрат</h2><p>Пирамида тестирования это рабочая модель стоимости проверки.
+Внизу много дешевых и быстрых проверок, выше меньше и дороже, на
+вершине совсем немного самых дорогих проверок на уровне бизнеса.</p><p>Если команда пишет почти одни E2E, она быстро сталкивается
+с медленным feedback loop. Каждый запуск долгий, окружение
+хрупкое, тесты нестабильны. Разработчики начинают реже запускать
+их локально, а CI превращается в место сюрпризов.</p><p>Если команда пишет только юниты, она теряет защиту на стыках.
+Модули по отдельности могут быть безупречны, но в интеграции
+сломаться из-за формата данных, конфигурации или миграций.</p><p>Здоровая стратегия почти всегда выглядит как широкий фундамент из
+юнитов, умеренный слой интеграционных проверок и ограниченный, но
+тщательно подобранный набор E2E на критический путь продукта. Но
+в зависимости от специфики проекта, количество и соотношение всех
+видов тестов может менятсья и это нормально.</p><h2 id=архитектура-и-тестируемость-связаны-напрямую><a class=link href=#%d0%b0%d1%80%d1%85%d0%b8%d1%82%d0%b5%d0%ba%d1%82%d1%83%d1%80%d0%b0-%d0%b8-%d1%82%d0%b5%d1%81%d1%82%d0%b8%d1%80%d1%83%d0%b5%d0%bc%d0%be%d1%81%d1%82%d1%8c-%d1%81%d0%b2%d1%8f%d0%b7%d0%b0%d0%bd%d1%8b-%d0%bd%d0%b0%d0%bf%d1%80%d1%8f%d0%bc%d1%83%d1%8e>#
+</a>Архитектура и тестируемость связаны напрямую</h2><p>Тестируемость редко появляется случайно. Она почти всегда является
+следствием архитектурных решений. Чем лучше разделены
+ответственности в коде, тем проще писать тесты и тем дешевле их
+поддерживать.</p><p>Плохой пример обычно выглядит как склеивание бизнес-логики,
+инфраструктуры и побочных эффектов в одном методе.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>class</span> <span class=nc>PaymentService</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>pay</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>user_id</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>amount</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>db</span> <span class=o>=</span> <span class=n>PostgresClient</span><span class=p>(</span><span class=s2>&#34;postgres://prod&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>gateway</span> <span class=o>=</span> <span class=n>StripeClient</span><span class=p>(</span><span class=s2>&#34;secret&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>metrics</span> <span class=o>=</span> <span class=n>MetricsClient</span><span class=p>(</span><span class=s2>&#34;statsd://metrics&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=n>user</span> <span class=o>=</span> <span class=n>db</span><span class=o>.</span><span class=n>fetch_user</span><span class=p>(</span><span class=n>user_id</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>user</span><span class=o>.</span><span class=n>active</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=k>raise</span> <span class=ne>ValueError</span><span class=p>(</span><span class=s2>&#34;inactive user&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=n>gateway</span><span class=o>.</span><span class=n>charge</span><span class=p>(</span><span class=n>user</span><span class=o>.</span><span class=n>card_token</span><span class=p>,</span> <span class=n>amount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>db</span><span class=o>.</span><span class=n>save_payment</span><span class=p>(</span><span class=n>user_id</span><span class=p>,</span> <span class=n>amount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>metrics</span><span class=o>.</span><span class=n>increment</span><span class=p>(</span><span class=s2>&#34;payments.success&#34;</span><span class=p>)</span>
+</span></span></code></pre></div><p>Здесь тесту сложно выбрать уровень. Для юнит-теста слишком много
+внешнего мира. Для интеграционного слишком много разных
+ответственностей сразу.</p><p>Лучший пример отделяет бизнес-решение от инфраструктуры и
+внедряет зависимости извне.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>class</span> <span class=nc>PaymentService</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=fm>__init__</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>users_repo</span><span class=p>,</span> <span class=n>payments_repo</span><span class=p>,</span> <span class=n>gateway</span><span class=p>,</span> <span class=n>metrics</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>users_repo</span> <span class=o>=</span> <span class=n>users_repo</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>payments_repo</span> <span class=o>=</span> <span class=n>payments_repo</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>gateway</span> <span class=o>=</span> <span class=n>gateway</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>metrics</span> <span class=o>=</span> <span class=n>metrics</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>pay</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>user_id</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>amount</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>user</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>users_repo</span><span class=o>.</span><span class=n>get</span><span class=p>(</span><span class=n>user_id</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>user</span><span class=o>.</span><span class=n>active</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=k>raise</span> <span class=ne>ValueError</span><span class=p>(</span><span class=s2>&#34;inactive user&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>gateway</span><span class=o>.</span><span class=n>charge</span><span class=p>(</span><span class=n>user</span><span class=o>.</span><span class=n>card_token</span><span class=p>,</span> <span class=n>amount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>payments_repo</span><span class=o>.</span><span class=n>save</span><span class=p>(</span><span class=n>user_id</span><span class=p>,</span> <span class=n>amount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>metrics</span><span class=o>.</span><span class=n>increment</span><span class=p>(</span><span class=s2>&#34;payments.success&#34;</span><span class=p>)</span>
+</span></span></code></pre></div><p>Теперь юнит-тест может проверять решения домена через фейковые
+зависимости, а интеграционные тесты отдельно проверят репозиторий,
+шлюз и метрики. Такой код проще развивать и проще покрывать.</p><h2 id=red---green---refactor><a class=link href=#red---green---refactor>#
+</a>Red -> Green -> Refactor</h2><p>Red означает, что мы сначала формулируем ожидаемое поведение через
+падающий тест. Green означает, что мы пишем минимальный код,
+достаточный для прохождения. Refactor означает, что мы улучшаем
+структуру кода, не меняя поведение.</p><p>Рассмотрим короткий пример. Пусть нужна функция,
+которая разбивает сумму по месяцам и последнюю копейку отдает
+в последний месяц.</p><p>На фазе Red можно начать так:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_allocate_even_months_with_remainder</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=c1># 1000 cents over 3 months -&gt; 333, 333, 334</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>allocate_cents</span><span class=p>(</span><span class=mi>1000</span><span class=p>,</span> <span class=mi>3</span><span class=p>)</span> <span class=o>==</span> <span class=p>[</span><span class=mi>333</span><span class=p>,</span> <span class=mi>333</span><span class=p>,</span> <span class=mi>334</span><span class=p>]</span>
+</span></span></code></pre></div><p>На фазе Green пишем минимальную реализацию:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>allocate_cents</span><span class=p>(</span><span class=n>total</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>months</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>list</span><span class=p>[</span><span class=nb>int</span><span class=p>]:</span>
+</span></span><span class=line><span class=cl>    <span class=n>base</span> <span class=o>=</span> <span class=n>total</span> <span class=o>//</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>remainder</span> <span class=o>=</span> <span class=n>total</span> <span class=o>%</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>result</span> <span class=o>=</span> <span class=p>[</span><span class=n>base</span><span class=p>]</span> <span class=o>*</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>result</span><span class=p>[</span><span class=o>-</span><span class=mi>1</span><span class=p>]</span> <span class=o>+=</span> <span class=n>remainder</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>result</span>
+</span></span></code></pre></div><p>На фазе Refactor добавляем защиту от некорректного ввода,
+делаем имя переменных яснее, добавляем тесты на крайние случаи.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>allocate_cents</span><span class=p>(</span><span class=n>total</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>months</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>list</span><span class=p>[</span><span class=nb>int</span><span class=p>]:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=n>months</span> <span class=o>&lt;=</span> <span class=mi>0</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>raise</span> <span class=ne>ValueError</span><span class=p>(</span><span class=s2>&#34;months must be positive&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=n>total</span> <span class=o>&lt;</span> <span class=mi>0</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>raise</span> <span class=ne>ValueError</span><span class=p>(</span><span class=s2>&#34;total must be non-negative&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>base</span> <span class=o>=</span> <span class=n>total</span> <span class=o>//</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>remainder</span> <span class=o>=</span> <span class=n>total</span> <span class=o>%</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>schedule</span> <span class=o>=</span> <span class=p>[</span><span class=n>base</span><span class=p>]</span> <span class=o>*</span> <span class=n>months</span>
+</span></span><span class=line><span class=cl>    <span class=n>schedule</span><span class=p>[</span><span class=o>-</span><span class=mi>1</span><span class=p>]</span> <span class=o>+=</span> <span class=n>remainder</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>schedule</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_allocate_one_month</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>allocate_cents</span><span class=p>(</span><span class=mi>500</span><span class=p>,</span> <span class=mi>1</span><span class=p>)</span> <span class=o>==</span> <span class=p>[</span><span class=mi>500</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_allocate_zero_total</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>allocate_cents</span><span class=p>(</span><span class=mi>0</span><span class=p>,</span> <span class=mi>4</span><span class=p>)</span> <span class=o>==</span> <span class=p>[</span><span class=mi>0</span><span class=p>,</span> <span class=mi>0</span><span class=p>,</span> <span class=mi>0</span><span class=p>,</span> <span class=mi>0</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_allocate_invalid_months</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>pytest</span><span class=o>.</span><span class=n>raises</span><span class=p>(</span><span class=ne>ValueError</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>allocate_cents</span><span class=p>(</span><span class=mi>100</span><span class=p>,</span> <span class=mi>0</span><span class=p>)</span>
+</span></span></code></pre></div><p>Именно так TDD удерживает фокус на контракте и предотвращает
+переусложнение раньше времени.</p><h2 id=скорость-обратной-связи><a class=link href=#%d1%81%d0%ba%d0%be%d1%80%d0%be%d1%81%d1%82%d1%8c-%d0%be%d0%b1%d1%80%d0%b0%d1%82%d0%bd%d0%be%d0%b9-%d1%81%d0%b2%d1%8f%d0%b7%d0%b8>#
+</a>Скорость обратной связи</h2><p>Команда ускоряется не тогда, когда быстрее печатает код.
+Команда ускоряется тогда, когда быстрее получает надежный ответ
+на вопрос &ldquo;изменение корректно или нет&rdquo;.</p><p>Маленькие изолированные тесты дают сигнал за секунды.
+Тяжелые интеграционные проверки дают сигнал за минуты.
+E2E иногда дают сигнал за десятки минут. Все уровни нужны,
+но последовательность их использования критична.</p><p>В рабочем режиме разработчик обычно запускает локально быстрый
+пакет, потом нужные интеграционные тесты по задаче, и уже после
+этого отдает изменения в CI, где гоняется полный набор.</p><p>Когда эта дисциплина есть, количество &ldquo;красных&rdquo; сюрпризов в CI
+существенно падает. А значит, падает и время ожидания,
+и количество контекстных переключений.</p><h2 id=london-school-и-classicist-school-в-реальном-проекте><a class=link href=#london-school-%d0%b8-classicist-school-%d0%b2-%d1%80%d0%b5%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%bc-%d0%bf%d1%80%d0%be%d0%b5%d0%ba%d1%82%d0%b5>#
+</a>London school и classicist school в реальном проекте</h2><p>Спор между школами тестирования существует давно и часто подается
+как выбор одного лагеря. На практике полезнее понимать, в чем
+сила каждой школы и где ее границы.</p><p>London school чаще использует моки и проверяет взаимодействия.
+Если ваш код это оркестратор нескольких внешних вызовов,
+этот подход дает очень точный контроль над тем, кто и как был
+вызван.</p><p>Classicist school чаще проверяет состояние и поведение через
+реальные объекты без агрессивного мокинга. Если у вас много
+чистой доменной логики, такой стиль обычно делает тесты более
+устойчивыми к рефакторингу.</p><p>Давайте посмотрим на один и тот же кейс двумя стилями.</p><p>В mock-heavy подходе:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>unittest.mock</span> <span class=kn>import</span> <span class=n>Mock</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>register_user</span><span class=p>(</span><span class=n>repo</span><span class=p>,</span> <span class=n>email_sender</span><span class=p>,</span> <span class=n>email</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>user_id</span> <span class=o>=</span> <span class=n>repo</span><span class=o>.</span><span class=n>create</span><span class=p>(</span><span class=n>email</span><span class=o>=</span><span class=n>email</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>email_sender</span><span class=o>.</span><span class=n>send_welcome</span><span class=p>(</span><span class=n>user_id</span><span class=o>=</span><span class=n>user_id</span><span class=p>,</span> <span class=n>email</span><span class=o>=</span><span class=n>email</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_register_user_calls_dependencies</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>repo</span> <span class=o>=</span> <span class=n>Mock</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>repo</span><span class=o>.</span><span class=n>create</span><span class=o>.</span><span class=n>return_value</span> <span class=o>=</span> <span class=mi>101</span>
+</span></span><span class=line><span class=cl>    <span class=n>email_sender</span> <span class=o>=</span> <span class=n>Mock</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>register_user</span><span class=p>(</span><span class=n>repo</span><span class=p>,</span> <span class=n>email_sender</span><span class=p>,</span> <span class=s2>&#34;alice@example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>repo</span><span class=o>.</span><span class=n>create</span><span class=o>.</span><span class=n>assert_called_once_with</span><span class=p>(</span><span class=n>email</span><span class=o>=</span><span class=s2>&#34;alice@example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>email_sender</span><span class=o>.</span><span class=n>send_welcome</span><span class=o>.</span><span class=n>assert_called_once_with</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>        <span class=n>user_id</span><span class=o>=</span><span class=mi>101</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>        <span class=n>email</span><span class=o>=</span><span class=s2>&#34;alice@example.com&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>    <span class=p>)</span>
+</span></span></code></pre></div><p>В state-oriented подходе:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>class</span> <span class=nc>InMemoryRepo</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=fm>__init__</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>items</span> <span class=o>=</span> <span class=p>[]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>create</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>email</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>user_id</span> <span class=o>=</span> <span class=nb>len</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>items</span><span class=p>)</span> <span class=o>+</span> <span class=mi>1</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>items</span><span class=o>.</span><span class=n>append</span><span class=p>({</span><span class=s2>&#34;id&#34;</span><span class=p>:</span> <span class=n>user_id</span><span class=p>,</span> <span class=s2>&#34;email&#34;</span><span class=p>:</span> <span class=n>email</span><span class=p>})</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=n>user_id</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>InMemoryEmailSender</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=fm>__init__</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>sent</span> <span class=o>=</span> <span class=p>[]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>send_welcome</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>user_id</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>email</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>sent</span><span class=o>.</span><span class=n>append</span><span class=p>({</span><span class=s2>&#34;user_id&#34;</span><span class=p>:</span> <span class=n>user_id</span><span class=p>,</span> <span class=s2>&#34;email&#34;</span><span class=p>:</span> <span class=n>email</span><span class=p>})</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_register_user_changes_state</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>repo</span> <span class=o>=</span> <span class=n>InMemoryRepo</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>sender</span> <span class=o>=</span> <span class=n>InMemoryEmailSender</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>register_user</span><span class=p>(</span><span class=n>repo</span><span class=p>,</span> <span class=n>sender</span><span class=p>,</span> <span class=s2>&#34;alice@example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>repo</span><span class=o>.</span><span class=n>items</span> <span class=o>==</span> <span class=p>[{</span><span class=s2>&#34;id&#34;</span><span class=p>:</span> <span class=mi>1</span><span class=p>,</span> <span class=s2>&#34;email&#34;</span><span class=p>:</span> <span class=s2>&#34;alice@example.com&#34;</span><span class=p>}]</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>sender</span><span class=o>.</span><span class=n>sent</span> <span class=o>==</span> <span class=p>[{</span><span class=s2>&#34;user_id&#34;</span><span class=p>:</span> <span class=mi>1</span><span class=p>,</span> <span class=s2>&#34;email&#34;</span><span class=p>:</span> <span class=s2>&#34;alice@example.com&#34;</span><span class=p>}]</span>
+</span></span></code></pre></div><p>Оба теста полезны. Первый лучше контролирует контракт вызовов.
+Второй лучше переживает рефакторинг внутренней реализации.</p><h2 id=моки-и-стабы-когда-помогают-а-когда-ломают-картину><a class=link href=#%d0%bc%d0%be%d0%ba%d0%b8-%d0%b8-%d1%81%d1%82%d0%b0%d0%b1%d1%8b-%d0%ba%d0%be%d0%b3%d0%b4%d0%b0-%d0%bf%d0%be%d0%bc%d0%be%d0%b3%d0%b0%d1%8e%d1%82-%d0%b0-%d0%ba%d0%be%d0%b3%d0%b4%d0%b0-%d0%bb%d0%be%d0%bc%d0%b0%d1%8e%d1%82-%d0%ba%d0%b0%d1%80%d1%82%d0%b8%d0%bd%d1%83>#
+</a>Моки и стабы: когда помогают, а когда ломают картину</h2><p>Мок нужен там, где без него тест становится нестабильным,
+дорогим или слишком широким. Хороший признак полезного мокинга
+это изоляция внешнего мира, а не изоляция собственной логики.</p><p>Разберем пример с внешним API курса валют. В production-коде мы
+делаем HTTP-запрос, но в юнит-тесте хотим проверить реакцию на
+ответы API без реальной сети.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>requests</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>fetch_rate</span><span class=p>(</span><span class=n>base</span><span class=p>:</span> <span class=nb>str</span><span class=p>,</span> <span class=n>quote</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>float</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>resp</span> <span class=o>=</span> <span class=n>requests</span><span class=o>.</span><span class=n>get</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>        <span class=s2>&#34;https://rates.example.com/latest&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>        <span class=n>params</span><span class=o>=</span><span class=p>{</span><span class=s2>&#34;base&#34;</span><span class=p>:</span> <span class=n>base</span><span class=p>,</span> <span class=s2>&#34;quote&#34;</span><span class=p>:</span> <span class=n>quote</span><span class=p>},</span>
+</span></span><span class=line><span class=cl>        <span class=n>timeout</span><span class=o>=</span><span class=mi>3</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>    <span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>data</span> <span class=o>=</span> <span class=n>resp</span><span class=o>.</span><span class=n>json</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>float</span><span class=p>(</span><span class=n>data</span><span class=p>[</span><span class=s2>&#34;rate&#34;</span><span class=p>])</span>
+</span></span></code></pre></div><p>Юнит-тест с mock:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>unittest.mock</span> <span class=kn>import</span> <span class=n>Mock</span><span class=p>,</span> <span class=n>patch</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_fetch_rate_parses_response</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>fake_response</span> <span class=o>=</span> <span class=n>Mock</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>fake_response</span><span class=o>.</span><span class=n>json</span><span class=o>.</span><span class=n>return_value</span> <span class=o>=</span> <span class=p>{</span><span class=s2>&#34;rate&#34;</span><span class=p>:</span> <span class=s2>&#34;95.4&#34;</span><span class=p>}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>patch</span><span class=p>(</span><span class=s2>&#34;requests.get&#34;</span><span class=p>,</span> <span class=n>return_value</span><span class=o>=</span><span class=n>fake_response</span><span class=p>)</span> <span class=k>as</span> <span class=n>get_mock</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>rate</span> <span class=o>=</span> <span class=n>fetch_rate</span><span class=p>(</span><span class=s2>&#34;USD&#34;</span><span class=p>,</span> <span class=s2>&#34;RUB&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>rate</span> <span class=o>==</span> <span class=mf>95.4</span>
+</span></span><span class=line><span class=cl>    <span class=n>get_mock</span><span class=o>.</span><span class=n>assert_called_once</span><span class=p>()</span>
+</span></span></code></pre></div><p>Тут мок оправдан. Мы не тестируем <code>requests</code>, мы тестируем,
+как наша функция обрабатывает ответ.</p><p>Но если мы начнем мокать каждый метод собственного репозитория,
+каждую внутреннюю функцию и каждый <code>if</code>, тесты станут хрупкими.
+Они будут падать от технического рефакторинга, даже если
+поведение не изменилось.</p><h2 id=unittest-pytest-nose2-что-выбирать-в-2026-году><a class=link href=#unittest-pytest-nose2-%d1%87%d1%82%d0%be-%d0%b2%d1%8b%d0%b1%d0%b8%d1%80%d0%b0%d1%82%d1%8c-%d0%b2-2026-%d0%b3%d0%be%d0%b4%d1%83>#
+</a>unittest, pytest, nose2: что выбирать в 2026 году</h2><p>Встроенный <code>unittest</code> остается рабочим вариантом, особенно там,
+где важна минимизация зависимостей и строгая стандартизация.</p><p><code>pytest</code> в повседневной разработке обычно выигрывает за счет
+читаемости, параметризации, фикстур и удобной экосистемы.
+Для большинства новых Python-проектов это практический выбор по
+умолчанию.</p><p><code>nose</code> стоит рассматривать как исторический этап экосистемы.
+<code>nose2</code> жив, но в новых кодовых базах он встречается редко,
+потому что <code>pytest</code> решает типичные задачи проще и с большей
+поддержкой сообщества.</p><h2 id=aaa-и-структура-теста-которую-удобно-читать-через-год><a class=link href=#aaa-%d0%b8-%d1%81%d1%82%d1%80%d1%83%d0%ba%d1%82%d1%83%d1%80%d0%b0-%d1%82%d0%b5%d1%81%d1%82%d0%b0-%d0%ba%d0%be%d1%82%d0%be%d1%80%d1%83%d1%8e-%d1%83%d0%b4%d0%be%d0%b1%d0%bd%d0%be-%d1%87%d0%b8%d1%82%d0%b0%d1%82%d1%8c-%d1%87%d0%b5%d1%80%d0%b5%d0%b7-%d0%b3%d0%be%d0%b4>#
+</a>AAA и структура теста, которую удобно читать через год</h2><p>Одна из самых простых техник, которая сильно повышает
+поддерживаемость тестов, это явная структура Arrange, Act,
+Assert. Даже без комментариев она удерживает тест коротким
+и линейным.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>calculate_total</span><span class=p>(</span><span class=n>price</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>quantity</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>discount</span><span class=p>:</span> <span class=nb>float</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>subtotal</span> <span class=o>=</span> <span class=n>price</span> <span class=o>*</span> <span class=n>quantity</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>int</span><span class=p>(</span><span class=n>subtotal</span> <span class=o>*</span> <span class=p>(</span><span class=mi>1</span> <span class=o>-</span> <span class=n>discount</span><span class=p>))</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_calculate_total_with_discount</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>price</span> <span class=o>=</span> <span class=mi>500</span>
+</span></span><span class=line><span class=cl>    <span class=n>quantity</span> <span class=o>=</span> <span class=mi>2</span>
+</span></span><span class=line><span class=cl>    <span class=n>discount</span> <span class=o>=</span> <span class=mf>0.1</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>result</span> <span class=o>=</span> <span class=n>calculate_total</span><span class=p>(</span><span class=n>price</span><span class=p>,</span> <span class=n>quantity</span><span class=p>,</span> <span class=n>discount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>result</span> <span class=o>==</span> <span class=mi>900</span>
+</span></span></code></pre></div><p>Здесь тест легко сканируется глазами. Подготовка данных,
+действие, проверка. Ничего лишнего.</p><p>Если тест содержит слишком много действий и проверок, это часто
+сигнал, что он пытается проверить слишком много разных сценариев
+сразу. Лучше разделить такой тест на несколько маленьких.</p><h2 id=фикстуры-setupteardown-и-контроль-над-состоянием><a class=link href=#%d1%84%d0%b8%d0%ba%d1%81%d1%82%d1%83%d1%80%d1%8b-setupteardown-%d0%b8-%d0%ba%d0%be%d0%bd%d1%82%d1%80%d0%be%d0%bb%d1%8c-%d0%bd%d0%b0%d0%b4-%d1%81%d0%be%d1%81%d1%82%d0%be%d1%8f%d0%bd%d0%b8%d0%b5%d0%bc>#
+</a>Фикстуры, setup/teardown и контроль над состоянием</h2><p>Фикстуры в <code>pytest</code> решают ключевую проблему дублирования
+подготовки данных и окружения. Но их легко превратить в
+непрозрачную магию, если прятать внутри слишком много логики.</p><p>Сравним плохой и хороший подход.</p><p>Плохо, когда фикстура делает слишком много:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.fixture</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>app_everything</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=c1># создает БД, поднимает сервис, загружает данные,</span>
+</span></span><span class=line><span class=cl>    <span class=c1># настраивает очередь, запускает фоновые воркеры</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=p>{</span><span class=s2>&#34;warning&#34;</span><span class=p>:</span> <span class=s2>&#34;fixture is too broad&#34;</span><span class=p>}</span>
+</span></span></code></pre></div><p>Хорошо, когда фикстуры узкие и ясные по назначению:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.fixture</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>user_email</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=s2>&#34;alice@example.com&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.fixture</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>in_memory_repo</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>class</span> <span class=nc>Repo</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>def</span> <span class=fm>__init__</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>            <span class=bp>self</span><span class=o>.</span><span class=n>items</span> <span class=o>=</span> <span class=p>[]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=k>def</span> <span class=nf>save</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>email</span><span class=p>:</span> <span class=nb>str</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>            <span class=bp>self</span><span class=o>.</span><span class=n>items</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=n>email</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>Repo</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_repo_save</span><span class=p>(</span><span class=n>in_memory_repo</span><span class=p>,</span> <span class=n>user_email</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>in_memory_repo</span><span class=o>.</span><span class=n>save</span><span class=p>(</span><span class=n>user_email</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>in_memory_repo</span><span class=o>.</span><span class=n>items</span> <span class=o>==</span> <span class=p>[</span><span class=s2>&#34;alice@example.com&#34;</span><span class=p>]</span>
+</span></span></code></pre></div><p>Чем яснее фикстуры, тем проще понимать, откуда в тесте взялись
+данные и почему они именно такие.</p><h2 id=рекомендации-по-юнит-тестам-через-конкретные-примеры><a class=link href=#%d1%80%d0%b5%d0%ba%d0%be%d0%bc%d0%b5%d0%bd%d0%b4%d0%b0%d1%86%d0%b8%d0%b8-%d0%bf%d0%be-%d1%8e%d0%bd%d0%b8%d1%82-%d1%82%d0%b5%d1%81%d1%82%d0%b0%d0%bc-%d1%87%d0%b5%d1%80%d0%b5%d0%b7-%d0%ba%d0%be%d0%bd%d0%ba%d1%80%d0%b5%d1%82%d0%bd%d1%8b%d0%b5-%d0%bf%d1%80%d0%b8%d0%bc%d0%b5%d1%80%d1%8b>#
+</a>Рекомендации по юнит-тестам через конкретные примеры</h2><p>Сильный юнит-тест обычно проверяет один смысловой сценарий.
+Рассмотрим функцию нормализации телефона.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>re</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>normalize_phone</span><span class=p>(</span><span class=n>value</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>digits</span> <span class=o>=</span> <span class=n>re</span><span class=o>.</span><span class=n>sub</span><span class=p>(</span><span class=sa>r</span><span class=s2>&#34;\D&#34;</span><span class=p>,</span> <span class=s2>&#34;&#34;</span><span class=p>,</span> <span class=n>value</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=nb>len</span><span class=p>(</span><span class=n>digits</span><span class=p>)</span> <span class=o>==</span> <span class=mi>11</span> <span class=ow>and</span> <span class=n>digits</span><span class=o>.</span><span class=n>startswith</span><span class=p>(</span><span class=s2>&#34;8&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>digits</span> <span class=o>=</span> <span class=s2>&#34;7&#34;</span> <span class=o>+</span> <span class=n>digits</span><span class=p>[</span><span class=mi>1</span><span class=p>:]</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=nb>len</span><span class=p>(</span><span class=n>digits</span><span class=p>)</span> <span class=o>!=</span> <span class=mi>11</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>raise</span> <span class=ne>ValueError</span><span class=p>(</span><span class=s2>&#34;invalid phone&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=s2>&#34;+&#34;</span> <span class=o>+</span> <span class=n>digits</span>
+</span></span></code></pre></div><p>Плохой тест на такую функцию часто пытается проверить сразу
+пять форматов и две ошибки в одном кейсе. Хороший набор тестов
+разделяет сценарии.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_normalize_phone_ru_local_prefix</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>normalize_phone</span><span class=p>(</span><span class=s2>&#34;8 (999) 000-00-00&#34;</span><span class=p>)</span> <span class=o>==</span> <span class=s2>&#34;+79990000000&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_normalize_phone_already_international</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>normalize_phone</span><span class=p>(</span><span class=s2>&#34;+7 999 000 00 00&#34;</span><span class=p>)</span> <span class=o>==</span> <span class=s2>&#34;+79990000000&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_normalize_phone_invalid_length</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>pytest</span><span class=o>.</span><span class=n>raises</span><span class=p>(</span><span class=ne>ValueError</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>normalize_phone</span><span class=p>(</span><span class=s2>&#34;123&#34;</span><span class=p>)</span>
+</span></span></code></pre></div><p>Теперь при падении точно видно, какой именно сценарий сломан.</p><h2 id=как-организовать-test-suite-проекта-чтобы-им-реально-пользовались><a class=link href=#%d0%ba%d0%b0%d0%ba-%d0%be%d1%80%d0%b3%d0%b0%d0%bd%d0%b8%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d1%8c-test-suite-%d0%bf%d1%80%d0%be%d0%b5%d0%ba%d1%82%d0%b0-%d1%87%d1%82%d0%be%d0%b1%d1%8b-%d0%b8%d0%bc-%d1%80%d0%b5%d0%b0%d0%bb%d1%8c%d0%bd%d0%be-%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d0%bb%d0%b8%d1%81%d1%8c>#
+</a>Как организовать test suite проекта, чтобы им реально пользовались</h2><p>Рабочий test suite начинается с понятной структуры каталогов и
+режимов запуска. Когда уровни тестов разделены, разработчику проще
+выбирать нужный пакет под конкретную задачу.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-plaintext data-lang=plaintext><span class=line><span class=cl>project/
+</span></span><span class=line><span class=cl>  app/
+</span></span><span class=line><span class=cl>    domain/
+</span></span><span class=line><span class=cl>    application/
+</span></span><span class=line><span class=cl>    infrastructure/
+</span></span><span class=line><span class=cl>  tests/
+</span></span><span class=line><span class=cl>    unit/
+</span></span><span class=line><span class=cl>    integration/
+</span></span><span class=line><span class=cl>    e2e/
+</span></span><span class=line><span class=cl>  pyproject.toml
+</span></span></code></pre></div><p>В <code>pyproject.toml</code> удобно зафиксировать маркеры и общие настройки
+<code>pytest</code>, чтобы команда запускала тесты единообразно.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=p>[</span><span class=nx>tool</span><span class=p>.</span><span class=nx>pytest</span><span class=p>.</span><span class=nx>ini_options</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>addopts</span> <span class=p>=</span> <span class=s2>&#34;-ra -q&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>testpaths</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;tests&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>markers</span> <span class=p>=</span> <span class=p>[</span>
+</span></span><span class=line><span class=cl>  <span class=s2>&#34;integration: tests with real infrastructure&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>  <span class=s2>&#34;e2e: end-to-end scenarios&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl><span class=p>]</span>
+</span></span></code></pre></div><p>Тогда локально можно запускать быстрые тесты отдельно от тяжелых.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-sh data-lang=sh><span class=line><span class=cl>pytest tests/unit
+</span></span><span class=line><span class=cl>pytest -m integration
+</span></span><span class=line><span class=cl>pytest -m e2e
+</span></span></code></pre></div><p>Ключевой момент в том, что suite должен помогать разработчику,
+а не наказывать его долгими непредсказуемыми прогонами.</p><h2 id=интеграционные-тесты-на-примере-api-и-базы-данных><a class=link href=#%d0%b8%d0%bd%d1%82%d0%b5%d0%b3%d1%80%d0%b0%d1%86%d0%b8%d0%be%d0%bd%d0%bd%d1%8b%d0%b5-%d1%82%d0%b5%d1%81%d1%82%d1%8b-%d0%bd%d0%b0-%d0%bf%d1%80%d0%b8%d0%bc%d0%b5%d1%80%d0%b5-api-%d0%b8-%d0%b1%d0%b0%d0%b7%d1%8b-%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85>#
+</a>Интеграционные тесты на примере API и базы данных</h2><p>Разберем практический пример с FastAPI и SQLite,
+где мы хотим проверить полный путь &ldquo;HTTP-запрос -> запись в БД ->
+HTTP-ответ&rdquo;.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>fastapi</span> <span class=kn>import</span> <span class=n>FastAPI</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>pydantic</span> <span class=kn>import</span> <span class=n>BaseModel</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>sqlite3</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>app</span> <span class=o>=</span> <span class=n>FastAPI</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>ItemIn</span><span class=p>(</span><span class=n>BaseModel</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>name</span><span class=p>:</span> <span class=nb>str</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>get_conn</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span> <span class=o>=</span> <span class=n>sqlite3</span><span class=o>.</span><span class=n>connect</span><span class=p>(</span><span class=s2>&#34;test.db&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span><span class=o>.</span><span class=n>execute</span><span class=p>(</span><span class=s2>&#34;CREATE TABLE IF NOT EXISTS items(name TEXT)&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>conn</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@app.post</span><span class=p>(</span><span class=s2>&#34;/items&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>create_item</span><span class=p>(</span><span class=n>payload</span><span class=p>:</span> <span class=n>ItemIn</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span> <span class=o>=</span> <span class=n>get_conn</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span><span class=o>.</span><span class=n>execute</span><span class=p>(</span><span class=s2>&#34;INSERT INTO items(name) VALUES (?)&#34;</span><span class=p>,</span> <span class=p>(</span><span class=n>payload</span><span class=o>.</span><span class=n>name</span><span class=p>,))</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span><span class=o>.</span><span class=n>commit</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span><span class=o>.</span><span class=n>close</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=p>{</span><span class=s2>&#34;ok&#34;</span><span class=p>:</span> <span class=kc>True</span><span class=p>}</span>
+</span></span></code></pre></div><p>Интеграционный тест:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>fastapi.testclient</span> <span class=kn>import</span> <span class=n>TestClient</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>sqlite3</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=n>client</span> <span class=o>=</span> <span class=n>TestClient</span><span class=p>(</span><span class=n>app</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_create_item_persists_to_db</span><span class=p>(</span><span class=n>tmp_path</span><span class=p>,</span> <span class=n>monkeypatch</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>db_path</span> <span class=o>=</span> <span class=n>tmp_path</span> <span class=o>/</span> <span class=s2>&#34;items.db&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>get_test_conn</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>        <span class=n>conn</span> <span class=o>=</span> <span class=n>sqlite3</span><span class=o>.</span><span class=n>connect</span><span class=p>(</span><span class=n>db_path</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>conn</span><span class=o>.</span><span class=n>execute</span><span class=p>(</span><span class=s2>&#34;CREATE TABLE IF NOT EXISTS items(name TEXT)&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=n>conn</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>monkeypatch</span><span class=o>.</span><span class=n>setattr</span><span class=p>(</span><span class=s2>&#34;main.get_conn&#34;</span><span class=p>,</span> <span class=n>get_test_conn</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>response</span> <span class=o>=</span> <span class=n>client</span><span class=o>.</span><span class=n>post</span><span class=p>(</span><span class=s2>&#34;/items&#34;</span><span class=p>,</span> <span class=n>json</span><span class=o>=</span><span class=p>{</span><span class=s2>&#34;name&#34;</span><span class=p>:</span> <span class=s2>&#34;book&#34;</span><span class=p>})</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>response</span><span class=o>.</span><span class=n>status_code</span> <span class=o>==</span> <span class=mi>200</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>response</span><span class=o>.</span><span class=n>json</span><span class=p>()</span> <span class=o>==</span> <span class=p>{</span><span class=s2>&#34;ok&#34;</span><span class=p>:</span> <span class=kc>True</span><span class=p>}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span> <span class=o>=</span> <span class=n>sqlite3</span><span class=o>.</span><span class=n>connect</span><span class=p>(</span><span class=n>db_path</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>rows</span> <span class=o>=</span> <span class=n>conn</span><span class=o>.</span><span class=n>execute</span><span class=p>(</span><span class=s2>&#34;SELECT name FROM items&#34;</span><span class=p>)</span><span class=o>.</span><span class=n>fetchall</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=n>conn</span><span class=o>.</span><span class=n>close</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>rows</span> <span class=o>==</span> <span class=p>[(</span><span class=s2>&#34;book&#34;</span><span class=p>,)]</span>
+</span></span></code></pre></div><p>Этот тест уже не юнит. Он проверяет интеграцию HTTP-слоя,
+валидации и хранилища.</p><h2 id=e2e-на-примере-playwright><a class=link href=#e2e-%d0%bd%d0%b0-%d0%bf%d1%80%d0%b8%d0%bc%d0%b5%d1%80%d0%b5-playwright>#
+</a>E2E на примере Playwright</h2><p>E2E полезно показывать на коротких, но бизнес-значимых сценариях.
+Например, логин пользователя.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>playwright.sync_api</span> <span class=kn>import</span> <span class=n>sync_playwright</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_login_e2e</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>sync_playwright</span><span class=p>()</span> <span class=k>as</span> <span class=n>p</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>browser</span> <span class=o>=</span> <span class=n>p</span><span class=o>.</span><span class=n>chromium</span><span class=o>.</span><span class=n>launch</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=n>page</span> <span class=o>=</span> <span class=n>browser</span><span class=o>.</span><span class=n>new_page</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=n>page</span><span class=o>.</span><span class=n>goto</span><span class=p>(</span><span class=s2>&#34;http://localhost:8000/login&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>page</span><span class=o>.</span><span class=n>fill</span><span class=p>(</span><span class=s2>&#34;input[name=&#39;email&#39;]&#34;</span><span class=p>,</span> <span class=s2>&#34;alice@example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>page</span><span class=o>.</span><span class=n>fill</span><span class=p>(</span><span class=s2>&#34;input[name=&#39;password&#39;]&#34;</span><span class=p>,</span> <span class=s2>&#34;qwerty&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>page</span><span class=o>.</span><span class=n>click</span><span class=p>(</span><span class=s2>&#34;button[type=&#39;submit&#39;]&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=n>page</span><span class=o>.</span><span class=n>wait_for_url</span><span class=p>(</span><span class=s2>&#34;**/dashboard&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>assert</span> <span class=n>page</span><span class=o>.</span><span class=n>locator</span><span class=p>(</span><span class=s2>&#34;text=Welcome&#34;</span><span class=p>)</span><span class=o>.</span><span class=n>is_visible</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=n>browser</span><span class=o>.</span><span class=n>close</span><span class=p>()</span>
+</span></span></code></pre></div><p>В этом тесте мы не проверяем внутреннюю реализацию логина.
+Мы проверяем, что пользователь действительно может пройти
+критический путь.</p><h2 id=база-данных-в-тестах-миграции-фикстуры-rollback><a class=link href=#%d0%b1%d0%b0%d0%b7%d0%b0-%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85-%d0%b2-%d1%82%d0%b5%d1%81%d1%82%d0%b0%d1%85-%d0%bc%d0%b8%d0%b3%d1%80%d0%b0%d1%86%d0%b8%d0%b8-%d1%84%d0%b8%d0%ba%d1%81%d1%82%d1%83%d1%80%d1%8b-rollback>#
+</a>База данных в тестах: миграции, фикстуры, rollback</h2><p>С БД в тестах есть одно правило, которое нельзя нарушать.
+Каждый тест должен быть независим по состоянию.</p><p>Один из рабочих шаблонов для SQLAlchemy это транзакция на тест,
+которая откатывается после выполнения.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>sqlalchemy</span> <span class=kn>import</span> <span class=n>create_engine</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>sqlalchemy.orm</span> <span class=kn>import</span> <span class=n>sessionmaker</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.fixture</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>db_session</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>engine</span> <span class=o>=</span> <span class=n>create_engine</span><span class=p>(</span><span class=s2>&#34;sqlite:///:memory:&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>Session</span> <span class=o>=</span> <span class=n>sessionmaker</span><span class=p>(</span><span class=n>bind</span><span class=o>=</span><span class=n>engine</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>session</span> <span class=o>=</span> <span class=n>Session</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>tx</span> <span class=o>=</span> <span class=n>session</span><span class=o>.</span><span class=n>begin</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>try</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>yield</span> <span class=n>session</span>
+</span></span><span class=line><span class=cl>    <span class=k>finally</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>tx</span><span class=o>.</span><span class=n>rollback</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=n>session</span><span class=o>.</span><span class=n>close</span><span class=p>()</span>
+</span></span></code></pre></div><p>Такой подход дает чистое состояние на каждый тест и сохраняет
+высокую скорость прогонов.</p><p>Если в проекте используются миграции, их нужно включать в процесс
+подготовки тестовой БД, иначе тесты начнут жить в схеме,
+которая отличается от production.</p><h2 id=приватные-методы-когда-тестировать-напрямую-а-когда-нет><a class=link href=#%d0%bf%d1%80%d0%b8%d0%b2%d0%b0%d1%82%d0%bd%d1%8b%d0%b5-%d0%bc%d0%b5%d1%82%d0%be%d0%b4%d1%8b-%d0%ba%d0%be%d0%b3%d0%b4%d0%b0-%d1%82%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d1%82%d1%8c-%d0%bd%d0%b0%d0%bf%d1%80%d1%8f%d0%bc%d1%83%d1%8e-%d0%b0-%d0%ba%d0%be%d0%b3%d0%b4%d0%b0-%d0%bd%d0%b5%d1%82>#
+</a>Приватные методы: когда тестировать напрямую, а когда нет</h2><p>По умолчанию лучше тестировать поведение через публичный API.
+Это делает тесты устойчивее к рефакторингу.</p><p>Рассмотрим пример.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>class</span> <span class=nc>TaxCalculator</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>calculate</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>amount</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=n>amount</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>_tax</span><span class=p>(</span><span class=n>amount</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>_tax</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>amount</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=nb>int</span><span class=p>(</span><span class=n>amount</span> <span class=o>*</span> <span class=mf>0.2</span><span class=p>)</span>
+</span></span></code></pre></div><p>Стабильный тест проверяет <code>calculate</code>, а не <code>_tax</code>.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_calculate_adds_tax</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>calc</span> <span class=o>=</span> <span class=n>TaxCalculator</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>calc</span><span class=o>.</span><span class=n>calculate</span><span class=p>(</span><span class=mi>100</span><span class=p>)</span> <span class=o>==</span> <span class=mi>120</span>
+</span></span></code></pre></div><p>Если завтра <code>_tax</code> будет заменен на сложную стратегию
+с льготами, тест публичного поведения останется валидным,
+если контракт не изменился.</p><p>Прямое тестирование приватного метода может быть временно
+оправдано в legacy-коде, но как постоянная практика оно
+обычно повышает хрупкость тестов.</p><h2 id=время-в-тестах-и-детерминизм><a class=link href=#%d0%b2%d1%80%d0%b5%d0%bc%d1%8f-%d0%b2-%d1%82%d0%b5%d1%81%d1%82%d0%b0%d1%85-%d0%b8-%d0%b4%d0%b5%d1%82%d0%b5%d1%80%d0%bc%d0%b8%d0%bd%d0%b8%d0%b7%d0%bc>#
+</a>Время в тестах и детерминизм</h2><p>Время это одна из самых частых причин flaky-тестов.
+Если тест зависит от <code>datetime.now()</code>, он может вести себя
+по-разному в разные дни, часы и timezone.</p><p><code>freezegun</code> решает это элегантно.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>from</span> <span class=nn>datetime</span> <span class=kn>import</span> <span class=n>datetime</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>freezegun</span> <span class=kn>import</span> <span class=n>freeze_time</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>current_period_start</span><span class=p>()</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>now</span> <span class=o>=</span> <span class=n>datetime</span><span class=o>.</span><span class=n>now</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>now</span><span class=o>.</span><span class=n>replace</span><span class=p>(</span><span class=n>day</span><span class=o>=</span><span class=mi>1</span><span class=p>,</span> <span class=n>hour</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>minute</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>second</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>microsecond</span><span class=o>=</span><span class=mi>0</span><span class=p>)</span><span class=o>.</span><span class=n>isoformat</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@freeze_time</span><span class=p>(</span><span class=s2>&#34;2026-02-12 10:00:00&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_current_period_start</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>current_period_start</span><span class=p>()</span> <span class=o>==</span> <span class=s2>&#34;2026-02-01T00:00:00&#34;</span>
+</span></span></code></pre></div><p>Такой тест детерминирован и не зависит от машины запуска.</p><h2 id=плотный-блок-про-pytest-от-базы-до-полезных-встроенных-фикстур><a class=link href=#%d0%bf%d0%bb%d0%be%d1%82%d0%bd%d1%8b%d0%b9-%d0%b1%d0%bb%d0%be%d0%ba-%d0%bf%d1%80%d0%be-pytest-%d0%be%d1%82-%d0%b1%d0%b0%d0%b7%d1%8b-%d0%b4%d0%be-%d0%bf%d0%be%d0%bb%d0%b5%d0%b7%d0%bd%d1%8b%d1%85-%d0%b2%d1%81%d1%82%d1%80%d0%be%d0%b5%d0%bd%d0%bd%d1%8b%d1%85-%d1%84%d0%b8%d0%ba%d1%81%d1%82%d1%83%d1%80>#
+</a>Плотный блок про pytest: от базы до полезных встроенных фикстур</h2><p>Начнем с базового примера с <code>assert</code>.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>multiply</span><span class=p>(</span><span class=n>a</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>b</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>int</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>a</span> <span class=o>*</span> <span class=n>b</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_multiply_basic</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>multiply</span><span class=p>(</span><span class=mi>3</span><span class=p>,</span> <span class=mi>4</span><span class=p>)</span> <span class=o>==</span> <span class=mi>12</span>
+</span></span></code></pre></div><p>Параметризация позволяет расширять покрытие без копипаста.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.mark.parametrize</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>    <span class=s2>&#34;a,b,expected&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>    <span class=p>[</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=mi>2</span><span class=p>,</span> <span class=mi>3</span><span class=p>,</span> <span class=mi>6</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=mi>0</span><span class=p>,</span> <span class=mi>10</span><span class=p>,</span> <span class=mi>0</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=o>-</span><span class=mi>2</span><span class=p>,</span> <span class=mi>3</span><span class=p>,</span> <span class=o>-</span><span class=mi>6</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>    <span class=p>],</span>
+</span></span><span class=line><span class=cl><span class=p>)</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_multiply_parametrized</span><span class=p>(</span><span class=n>a</span><span class=p>,</span> <span class=n>b</span><span class=p>,</span> <span class=n>expected</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>multiply</span><span class=p>(</span><span class=n>a</span><span class=p>,</span> <span class=n>b</span><span class=p>)</span> <span class=o>==</span> <span class=n>expected</span>
+</span></span></code></pre></div><p>Проверка исключений:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>divide</span><span class=p>(</span><span class=n>a</span><span class=p>:</span> <span class=nb>int</span><span class=p>,</span> <span class=n>b</span><span class=p>:</span> <span class=nb>int</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>float</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=n>b</span> <span class=o>==</span> <span class=mi>0</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>raise</span> <span class=ne>ZeroDivisionError</span><span class=p>(</span><span class=s2>&#34;division by zero&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>a</span> <span class=o>/</span> <span class=n>b</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_divide_zero_raises</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>pytest</span><span class=o>.</span><span class=n>raises</span><span class=p>(</span><span class=ne>ZeroDivisionError</span><span class=p>,</span> <span class=k>match</span><span class=o>=</span><span class=s2>&#34;division by zero&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>divide</span><span class=p>(</span><span class=mi>10</span><span class=p>,</span> <span class=mi>0</span><span class=p>)</span>
+</span></span></code></pre></div><p><code>tmp_path</code> полезен для файловых сценариев.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>save_report</span><span class=p>(</span><span class=n>path</span><span class=p>,</span> <span class=n>text</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=kc>None</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>path</span><span class=o>.</span><span class=n>write_text</span><span class=p>(</span><span class=n>text</span><span class=p>,</span> <span class=n>encoding</span><span class=o>=</span><span class=s2>&#34;utf-8&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_save_report</span><span class=p>(</span><span class=n>tmp_path</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>report</span> <span class=o>=</span> <span class=n>tmp_path</span> <span class=o>/</span> <span class=s2>&#34;report.txt&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>save_report</span><span class=p>(</span><span class=n>report</span><span class=p>,</span> <span class=s2>&#34;ok&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>report</span><span class=o>.</span><span class=n>read_text</span><span class=p>(</span><span class=n>encoding</span><span class=o>=</span><span class=s2>&#34;utf-8&#34;</span><span class=p>)</span> <span class=o>==</span> <span class=s2>&#34;ok&#34;</span>
+</span></span></code></pre></div><p><code>monkeypatch</code> помогает временно менять окружение и атрибуты.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>os</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>service_url</span><span class=p>()</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>os</span><span class=o>.</span><span class=n>getenv</span><span class=p>(</span><span class=s2>&#34;SERVICE_URL&#34;</span><span class=p>,</span> <span class=s2>&#34;https://prod.example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_service_url_from_env</span><span class=p>(</span><span class=n>monkeypatch</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>monkeypatch</span><span class=o>.</span><span class=n>setenv</span><span class=p>(</span><span class=s2>&#34;SERVICE_URL&#34;</span><span class=p>,</span> <span class=s2>&#34;https://test.example.com&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>service_url</span><span class=p>()</span> <span class=o>==</span> <span class=s2>&#34;https://test.example.com&#34;</span>
+</span></span></code></pre></div><p>В реальных проектах такие встроенные инструменты снимают много
+болезненного ручного кода в тестах.</p><h2 id=интеграция-типизации-и-тестов-две-сетки-безопасности-лучше-одной><a class=link href=#%d0%b8%d0%bd%d1%82%d0%b5%d0%b3%d1%80%d0%b0%d1%86%d0%b8%d1%8f-%d1%82%d0%b8%d0%bf%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d0%b8-%d0%b8-%d1%82%d0%b5%d1%81%d1%82%d0%be%d0%b2-%d0%b4%d0%b2%d0%b5-%d1%81%d0%b5%d1%82%d0%ba%d0%b8-%d0%b1%d0%b5%d0%b7%d0%be%d0%bf%d0%b0%d1%81%d0%bd%d0%be%d1%81%d1%82%d0%b8-%d0%bb%d1%83%d1%87%d1%88%d0%b5-%d0%be%d0%b4%d0%bd%d0%be%d0%b9>#
+</a>Интеграция типизации и тестов: две сетки безопасности лучше одной</h2><p>Тесты и статический анализ закрывают разные области риска.
+Type checker ловит типовые несоответствия до запуска.
+Тесты ловят поведенческие и интеграционные ошибки при выполнении.</p><p>Например, type checker может заранее подсветить ситуацию,
+когда функция обещает вернуть <code>int</code>, а фактически возвращает
+<code>float</code> или <code>None</code>. Тесты в этот момент еще даже не запускались.</p><p>В CI зрелого проекта обычно запускают и type checker,
+и pytest. Это дает плотный и быстрый контур качества.
+Сначала отсекаются структурные ошибки, затем проверяется
+поведение.</p><h2 id=cicd-как-сделать-тесты-частью-процесса-а-не-пожеланием><a class=link href=#cicd-%d0%ba%d0%b0%d0%ba-%d1%81%d0%b4%d0%b5%d0%bb%d0%b0%d1%82%d1%8c-%d1%82%d0%b5%d1%81%d1%82%d1%8b-%d1%87%d0%b0%d1%81%d1%82%d1%8c%d1%8e-%d0%bf%d1%80%d0%be%d1%86%d0%b5%d1%81%d1%81%d0%b0-%d0%b0-%d0%bd%d0%b5-%d0%bf%d0%be%d0%b6%d0%b5%d0%bb%d0%b0%d0%bd%d0%b8%d0%b5%d0%bc>#
+</a>CI/CD: как сделать тесты частью процесса, а не пожеланием</h2><p>Если тесты живут только локально, их ценность ограничена.
+Кто-то запускает их, кто-то нет, а качество становится вопросом
+дисциплины отдельных людей. CI снимает этот риск, потому что
+проверки становятся обязательным этапом потока.</p><p>Для GitHub Actions минимальный рабочий пайплайн может выглядеть так:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl><span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>tests</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>on</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>pull_request</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>push</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>branches</span><span class=p>:</span><span class=w> </span><span class=p>[</span><span class=l>main]</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>jobs</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>test</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>runs-on</span><span class=p>:</span><span class=w> </span><span class=l>ubuntu-latest</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/checkout@v4</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/setup-python@v5</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>with</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>python-version</span><span class=p>:</span><span class=w> </span><span class=s2>&#34;3.12&#34;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>pip install -r requirements.txt</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>pip install pytest pytest-cov pyright</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>pyright</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>pytest tests/unit tests/integration --cov=app --cov-fail-under=80</span><span class=w>
+</span></span></span></code></pre></div><p>Для GitLab CI логика та же:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl><span class=nt>stages</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span>- <span class=l>test</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>test</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>stage</span><span class=p>:</span><span class=w> </span><span class=l>test</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>image</span><span class=p>:</span><span class=w> </span><span class=l>python:3.12</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>script</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span>- <span class=l>pip install -r requirements.txt</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span>- <span class=l>pip install pytest pytest-cov pyright</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span>- <span class=l>pyright</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span>- <span class=l>pytest tests/unit tests/integration --cov=app --cov-fail-under=80</span><span class=w>
+</span></span></span></code></pre></div><p>Ключевая инженерная мысль здесь простая. Неважно, какая платформа
+CI выбрана. Важно, что правила качества автоматизированы и
+единообразны для всех.</p><h2 id=частые-анти-паттерны-из-за-которых-тесты-теряют-ценность><a class=link href=#%d1%87%d0%b0%d1%81%d1%82%d1%8b%d0%b5-%d0%b0%d0%bd%d1%82%d0%b8-%d0%bf%d0%b0%d1%82%d1%82%d0%b5%d1%80%d0%bd%d1%8b-%d0%b8%d0%b7-%d0%b7%d0%b0-%d0%ba%d0%be%d1%82%d0%be%d1%80%d1%8b%d1%85-%d1%82%d0%b5%d1%81%d1%82%d1%8b-%d1%82%d0%b5%d1%80%d1%8f%d1%8e%d1%82-%d1%86%d0%b5%d0%bd%d0%bd%d0%be%d1%81%d1%82%d1%8c>#
+</a>Частые анти-паттерны, из-за которых тесты теряют ценность</h2><p>Один из самых неприятных анти-паттернов это тестирование внутренней
+реализации вместо внешнего поведения. Такой тест привязывается
+к тому, как код написан сейчас, и ломается при любом рефакторинге,
+даже если контракт не менялся.</p><p>Второй анти-паттерн это смешивание уровней в одном тесте.
+Тест называется юнитом, но внутри идет в сеть, использует
+реальную БД, зависит от текущего времени и случайности.
+Результат предсказуем: долгий и нестабильный прогон.</p><p>Третий анти-паттерн это flaky-тесты, которые иногда красные,
+иногда зеленые без изменений в коде. Как только команда привыкает
+к мысли &ldquo;этот тест иногда сам по себе падает&rdquo;, доверие к тестовому
+пакету рушится.</p><p>Четвертый анти-паттерн это попытка покрыть абсолютно все подряд,
+включая чужие библиотеки и тривиальные прокси-методы без
+бизнес-смысла. Покрытие растет, но полезный сигнал не растет.</p><h2 id=реальный-сценарий-red---green---refactor-на-короткой-функции><a class=link href=#%d1%80%d0%b5%d0%b0%d0%bb%d1%8c%d0%bd%d1%8b%d0%b9-%d1%81%d1%86%d0%b5%d0%bd%d0%b0%d1%80%d0%b8%d0%b9-red---green---refactor-%d0%bd%d0%b0-%d0%ba%d0%be%d1%80%d0%be%d1%82%d0%ba%d0%be%d0%b9-%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8>#
+</a>Реальный сценарий Red -> Green -> Refactor на короткой функции</h2><p>Сделаем еще один компактный TDD-сценарий, на этот раз про валидацию
+пароля. Требование такое: пароль должен быть длиной не меньше
+восьми символов, содержать хотя бы одну цифру и хотя бы одну
+букву.</p><p>Сначала Red:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_validate_password_ok</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>validate_password</span><span class=p>(</span><span class=s2>&#34;abc12345&#34;</span><span class=p>)</span> <span class=ow>is</span> <span class=kc>True</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_validate_password_too_short</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>validate_password</span><span class=p>(</span><span class=s2>&#34;a1&#34;</span><span class=p>)</span> <span class=ow>is</span> <span class=kc>False</span>
+</span></span></code></pre></div><p>Green, минимальная реализация:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=k>def</span> <span class=nf>validate_password</span><span class=p>(</span><span class=n>value</span><span class=p>:</span> <span class=nb>str</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>bool</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=nb>len</span><span class=p>(</span><span class=n>value</span><span class=p>)</span> <span class=o>&lt;</span> <span class=mi>8</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=kc>False</span>
+</span></span><span class=line><span class=cl>    <span class=n>has_digit</span> <span class=o>=</span> <span class=nb>any</span><span class=p>(</span><span class=n>ch</span><span class=o>.</span><span class=n>isdigit</span><span class=p>()</span> <span class=k>for</span> <span class=n>ch</span> <span class=ow>in</span> <span class=n>value</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>has_alpha</span> <span class=o>=</span> <span class=nb>any</span><span class=p>(</span><span class=n>ch</span><span class=o>.</span><span class=n>isalpha</span><span class=p>()</span> <span class=k>for</span> <span class=n>ch</span> <span class=ow>in</span> <span class=n>value</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>has_digit</span> <span class=ow>and</span> <span class=n>has_alpha</span>
+</span></span></code></pre></div><p>Refactor и расширение тестов:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>pytest</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=nd>@pytest.mark.parametrize</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>    <span class=s2>&#34;value,expected&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>    <span class=p>[</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=s2>&#34;abc12345&#34;</span><span class=p>,</span> <span class=kc>True</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=s2>&#34;abcdefgh&#34;</span><span class=p>,</span> <span class=kc>False</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=s2>&#34;12345678&#34;</span><span class=p>,</span> <span class=kc>False</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>(</span><span class=s2>&#34;ab12&#34;</span><span class=p>,</span> <span class=kc>False</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>    <span class=p>],</span>
+</span></span><span class=line><span class=cl><span class=p>)</span>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>test_validate_password_parametrized</span><span class=p>(</span><span class=n>value</span><span class=p>,</span> <span class=n>expected</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=k>assert</span> <span class=n>validate_password</span><span class=p>(</span><span class=n>value</span><span class=p>)</span> <span class=ow>is</span> <span class=n>expected</span>
+</span></span></code></pre></div><p>Это простой пример, но он хорошо показывает идею.
+Тесты сначала формулируют контракт, потом поддерживают
+безопасные изменения.</p><h2 id=что-делать-уже-завтра-в-реальном-проекте><a class=link href=#%d1%87%d1%82%d0%be-%d0%b4%d0%b5%d0%bb%d0%b0%d1%82%d1%8c-%d1%83%d0%b6%d0%b5-%d0%b7%d0%b0%d0%b2%d1%82%d1%80%d0%b0-%d0%b2-%d1%80%d0%b5%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%bc-%d0%bf%d1%80%d0%be%d0%b5%d0%ba%d1%82%d0%b5>#
+</a>Что делать уже завтра в реальном проекте</h2><p>Если в проекте тестов мало или они хаотичны, не нужно пытаться
+переписать все за одну итерацию. Практичнее начать с маленького,
+но системного шага. Выделить критический бизнес-путь и закрыть его
+базовым набором проверок на трех уровнях: быстрые юниты,
+несколько интеграционных тестов на ключевые контракты и один-два
+E2E сценария на пользовательскую ценность.</p><p>Параллельно стоит зафиксировать минимальные правила качества в CI.
+Запуск юнитов, запуск интеграционных тестов, запуск type checker,
+порог покрытия, блокировка merge при красном пайплайне. Это уже
+создает каркас процесса, который можно постепенно усиливать.</p><p>По мере роста кода нужно следить не только за числом тестов,
+но и за их полезностью. Каждый тест должен отвечать на вопрос,
+какой риск он закрывает. Когда тесты начинают жить своей жизнью
+и проверять не риск, а случайные детали, их ценность быстро
+снижается.</p><h2 id=вместо-финала><a class=link href=#%d0%b2%d0%bc%d0%b5%d1%81%d1%82%d0%be-%d1%84%d0%b8%d0%bd%d0%b0%d0%bb%d0%b0>#
+</a>Вместо финала</h2><p>Тестирование в Python не является бюрократией, если к нему
+подходить как к инженерному инструменту, а не как к формальному
+требованию. Тесты помогают быстрее двигаться, потому что дают
+предсказуемый сигнал, удерживают систему в рабочем состоянии
+и позволяют безопасно менять код, который уже приносит бизнесу
+ценность.</p><p>Команда, которая умеет писать понятные юниты, осмысленные
+интеграционные тесты и ограниченный набор E2E на критический путь,
+обычно выпускает изменения чаще и спокойнее. Не потому, что у нее
+&ldquo;больше тестов&rdquo;, а потому что у нее лучше управляется риск.</p><p>И в этом главный смысл всей темы. Тесты нужны не ради тестов.
+Они нужны ради управляемой разработки.</p></div><hr class=end-splitter><div class=share-buttons><span>Share on:</span><div class=share-box><div class="subscribe-banner twitter"><span><svg width="1em" height="1em" viewBox="0 0 14 14"><g fill="none"><g clip-path="url(#SVGScRvgbTy)"><path fill="currentColor" d="M11.025.656h2.147L8.482 6.03 14 13.344H9.68L6.294 8.909l-3.87 4.435H.275l5.016-5.75L0 .657h4.43L7.486 4.71zm-.755 11.4h1.19L3.78 1.877H2.504z"/></g><defs><clipPath id="SVGScRvgbTy"><path fill="#fff" d="M0 0h14v14H0z"/></clipPath></defs></g></svg>
+</span><a href="https://twitter.com/intent/tweet?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f&text=%d0%a2%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d0%b5%20%d0%bd%d0%b0%20Python" target=_blank rel="noopener noreferrer">Twitter</a></div><div class="subscribe-banner reddit"><span><svg width="1.1em" height="1.1em" viewBox="0 0 25 24"><path fill="currentColor" d="M25.418 12v.03c0 .543-.156 1.05-.425 1.479l.007-.012a2.77 2.77.0 01-1.112 1.021l-.016.007c.108.403.17.865.17 1.343v.018-.001a6.33 6.33.0 01-1.518 4.08l.007-.009a10.2 10.2.0 01-4.052 2.936l-.069.024c-1.635.686-3.535 1.085-5.529 1.085L12.728 24h.008l-.146.001c-1.991.0-3.888-.399-5.617-1.121l.096.036a10.26 10.26.0 01-4.101-2.944l-.013-.016a6.3 6.3.0 01-1.51-4.069v-.007q.002-.707.161-1.366l-.008.04a2.86 2.86.0 01-1.156-1.029l-.007-.011a2.8 2.8.0 01-.44-1.512c0-.777.314-1.481.823-1.991a2.7 2.7.0 011.952-.83h.05-.003.039c.799.0 1.519.343 2.019.889l.002.002a13.14 13.14.0 017.296-2.298h.008l1.646-7.39a.48.48.0 01.211-.296l.002-.001a.46.46.0 01.372-.071l-.003-.001 5.234 1.149c.174-.353.435-.639.757-.838l.009-.005c.319-.2.707-.319 1.123-.319.585.0 1.116.235 1.501.617.385.369.624.888.624 1.463v.036-.002.03c0 .578-.239 1.1-.624 1.472l-.001.001a2.1 2.1.0 01-1.504.624 2.12 2.12.0 01-1.497-.617 2.03 2.03.0 01-.617-1.461v-.038.002l-4.738-1.05-1.475 6.694c2.747.02 5.293.865 7.407 2.3l-.047-.03a2.8 2.8.0 012.031-.865c.78.0 1.486.317 1.997.83.509.496.825 1.189.825 1.955v.039V12zM5.929 14.822v.032c0 .576.236 1.097.617 1.471a2.02 2.02.0 001.463.624h.036-.002a2.13 2.13.0 002.128-2.128v-.034c0-.575-.239-1.094-.624-1.462l-.001-.001a2.06 2.06.0 00-1.471-.617h-.034.002A2.13 2.13.0 005.929 14.82v.001zm11.489 5.036a.513.513.0 000-.738.48.48.0 00-.341-.142h-.014.001-.008a.53.53.0 00-.361.142 3.54 3.54.0 01-1.694.876l-.023.004a9.26 9.26.0 01-4.604-.014l.064.014a3.55 3.55.0 01-1.721-.882l.002.002a.53.53.0 00-.361-.142h-.019a.48.48.0 00-.341.142.47.47.0 00-.16.352v.014c0 .146.061.278.16.372a4.2 4.2.0 001.65.957l.03.008a8 8 0 001.695.414l.043.005q.666.064 1.29.064t1.29-.064a8.4 8.4.0 001.796-.437l-.058.019a4.2 4.2.0 001.685-.966l-.002.002zm-.042-2.908h.034c.575.0 1.094-.239 1.462-.624l.001-.001c.381-.374.617-.895.617-1.471v-.034.002a2.13 2.13.0 00-2.113-2.114h-.033c-.576.0-1.097.236-1.471.617a2.02 2.02.0 00-.624 1.463v.036-.002a2.13 2.13.0 002.128 2.128z"/></svg>
+</span><a href="https://www.reddit.com/submit?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f&title=%d0%a2%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d0%b5%20%d0%bd%d0%b0%20Python" target=_blank rel="noopener noreferrer">Reddit</a></div><div class="subscribe-banner telegram"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2.0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08.0.27.02.39.12.1.08.13.19.14.27-.01.06.01.24.0.38"/></svg>
+</span><a href="https://t.me/share/url?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f&text=%d0%a2%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d0%b5%20%d0%bd%d0%b0%20Python" target=_blank rel="noopener noreferrer">Telegram</a></div><div class="subscribe-banner facebook"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55.0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95"/></svg>
+</span><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f" target=_blank rel="noopener noreferrer">Facebook</a></div><div class="subscribe-banner linkedin"><span><svg width="1.3em" height="1.3em" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm-.5 15.5v-5.3a3.26 3.26.0 00-3.26-3.26c-.85.0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4.0 011.4 1.4v4.93zM6.88 8.56a1.68 1.68.0 001.68-1.68c0-.93-.75-1.69-1.68-1.69A1.69 1.69.0 005.19 6.88c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+</span><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f" target=_blank rel="noopener noreferrer">LinkedIn</a></div><div class="subscribe-banner hackernews"><span><svg width="1.1em" height="1.1em" viewBox="0 0 512 512"><path fill="currentColor" d="M32 32v448h448V32zm249.67 250.83v84H235v-84l-77-140h55l46.32 97.54 44.33-97.54h52.73z"/></svg>
+</span><a href="https://news.ycombinator.com/submitlink?u=https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f&t=%d0%a2%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d0%b5%20%d0%bd%d0%b0%20Python" target=_blank>Hacker News</a></div><div class="subscribe-banner bluesky"><span><svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327.0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04.0 4.615.0 3.883.0.213 3.217 1.366 5.202 2.857"/></svg>
+</span><a href="https://bsky.app/intent/compose?text=%D0%A2%D0%B5%D1%81%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B0+Python+https%3A%2F%2Falchemmist.xyz%2Fru%2Farticles%2Ftesting-in-python%2F" target=_blank rel="noopener noreferrer">Bluesky</a></div><div class="subscribe-banner mastodon"><span><svg width="1.1em" height="1.1em" viewBox="0 0 24 24"><path fill="currentColor" d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792.0 11.813.0h-.03c-3.98.0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38q.398-.092.786-.213c.585-.184 1.27-.39 1.774-.753a.06.06.0 00.023-.043v-1.809a.05.05.0 00-.02-.041.05.05.0 00-.046-.01 20.3 20.3.0 01-4.709.545c-2.73.0-3.463-1.284-3.674-1.818a5.6 5.6.0 01-.319-1.433.053.053.0 01.066-.054c1.517.363 3.072.546 4.632.546.376.0.75.0 1.125-.01 1.57-.044 3.224-.124 4.768-.422q.059-.011.11-.024c2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545m-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23.0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112.0-1.668.668-1.67 1.977v6.218H4.822V8.102q0-1.965 1.011-3.12c.696-.77 1.608-1.164 2.74-1.164 1.311.0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13.0 2.043.395 2.74 1.164q1.012 1.155 1.012 3.12z"/></svg>
+</span><a href="https://mastodon.social/share?text=%d0%a2%d0%b5%d1%81%d1%82%d0%b8%d1%80%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d0%b5%20%d0%bd%d0%b0%20Python%20https%3a%2f%2falchemmist.xyz%2fru%2farticles%2ftesting-in-python%2f" target=_blank rel="noopener noreferrer">Mastodon</a></div></div></div><hr class=end-splitter><div id=remark42></div><hr class=end-splitter></article></main><footer><p>© 2025-2026 alchemmist.xyz</p><div class=footer-info-box><div class=footer-link><a href=https://www.avito.ru/moskva/predlozheniya_uslug/prepodavatel_programmirovaniya_na_python_2556461612>Teaching</a></div><div class=footer-link><a href=https://t.me/alchemmist>Telegram</a></div><div class=footer-link><a href=https://github.com/alchemmist>GitHub</a></div><div class=footer-link><a href=https://www.linkedin.com/in/alchemmist/>LinkedIn</a></div><div class=footer-link><a href=https://github.com/alchemmist/blog>OpenSource</a></div></div></footer><script src=/hugo-content/runtime.min.d609480054dde0249d57b2cde677efba3cc375665bea16681b5865aaa96d9eb7.js integrity="sha256-1glIAFTd4CSdV7LN5nfvujzDdWZb6hZoG1hlqqltnrc=" data-hc-runtime data-zoom=/hugo-content/lib/zoom.js defer></script></body></html>

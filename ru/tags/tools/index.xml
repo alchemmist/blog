@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>alchemmist — Tools</title><link>https://alchemmist.xyz/ru/tags/tools/</link><description>Последние записи в блоге alchemmist</description><generator>Hugo 0.169.0</generator><language>ru</language><atom:link href="https://alchemmist.xyz/ru/tags/tools/index.xml" rel="self" type="application/rss+xml"/><lastBuildDate>Fri, 05 Sep 2025 14:22:00 +0300</lastBuildDate><item><title>Devsyringe: Хватит копипастить динамические значения</title><link>https://alchemmist.xyz/ru/articles/the-devsyringe/</link><pubDate>Fri, 05 Sep 2025 14:22:00 +0300</pubDate><dc:creator>alchemmist</dc:creator><guid>https://alchemmist.xyz/ru/articles/the-devsyringe/</guid><description>Сегодня я хочу рассказать о devsyringe — инструменте, который помогает автоматизировать работу с динамическими значениями в статических файлах.
+Мы, разработчики, живём в мире динамических значений. API-токены, временные URL от сервисов туннелирования, таких как ngrok или localtunnel, строки подключения к базам данных и флаги функций — это жизненная сила наших современных приложений. В компилируемых языках или средах вроде Node.js у нас есть богатая экосистема инструментов, таких как dotenv и библиотеки для работы с конфигурацией, чтобы управлять этой динамикой беспрепятственно. Они позволяют выносить конфигурацию наружу, подставляя значения из переменных окружения или менеджеров секретов во время выполнения.</description><content:encoded><![CDATA[<p>Сегодня я хочу рассказать о <a href="https://devsyringe.alchemmist.xyz">devsyringe</a>
+ — инструменте, который помогает автоматизировать работу с динамическими значениями в статических файлах.</p>
+<p>Мы, разработчики, живём в мире динамических значений. API-токены, временные URL от сервисов туннелирования, таких как <code>ngrok</code> или <code>localtunnel</code>, строки подключения к базам данных и флаги функций — это жизненная сила наших современных приложений. В компилируемых языках или средах вроде Node.js у нас есть богатая экосистема инструментов, таких как <code>dotenv</code> и библиотеки для работы с конфигурацией, чтобы управлять этой динамикой беспрепятственно. Они позволяют выносить конфигурацию наружу, подставляя значения из переменных окружения или менеджеров секретов во время выполнения.</p>
+<p>Но что насчёт статических частей наших проектов? Представьте простой HTML-файл, которому нужно отобразить временный публичный URL, объект конфигурации JavaScript для лёгкого скрипта или статический конфигурационный файл для устаревшей системы. Они не обрабатываются сборщиком или фреймворком; это плоские файлы. Традиционное решение — ручное, подверженное ошибкам и разочаровывающее: запустить команду, посмотреть на её вывод, скопировать новое значение, открыть файл, найти нужную строку, вставить, сохранить, а затем повторить для каждого другого файла, которому нужно то же значение — скука. Этот процесс выбивает из состояния потока и полностью противоречит автоматизации, которую мы так ценим.</p>
+<p>Я слишком часто сталкивался с этой проблемой. Постоянное переключение контекста между терминалом и редактором для обновления URL было назойливой неэффективностью. Я знал, что должен быть лучший способ — способ рассматривать эти статические файлы как динамические конечные точки для конфигурации. Это разочарование стало катализатором для <strong>Devsyringe</strong>, CLI-утилиты, написанной на Go, предназначенной для автоматизации именно этого рабочего процесса.</p>
+
+<h2 id="основная-идея-декларативное-внедрение-конфигурации">
+  <a class="link" href="#%d0%be%d1%81%d0%bd%d0%be%d0%b2%d0%bd%d0%b0%d1%8f-%d0%b8%d0%b4%d0%b5%d1%8f-%d0%b4%d0%b5%d0%ba%d0%bb%d0%b0%d1%80%d0%b0%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b5-%d0%b2%d0%bd%d0%b5%d0%b4%d1%80%d0%b5%d0%bd%d0%b8%d0%b5-%d0%ba%d0%be%d0%bd%d1%84%d0%b8%d0%b3%d1%83%d1%80%d0%b0%d1%86%d0%b8%d0%b8">
+    #
+  </a>
+  Основная идея: Декларативное внедрение конфигурации
+</h2>
+
+<p>Мотивация к созданию Devsyringe заключалась не в том, чтобы создать ещё один движок шаблонов или сложную систему сборки. Цель была проще и более сфокусированной: создать инструмент, который может запустить команду, распарсить её вывод на предмет конкретного значения с помощью regex, а затем внедрить это значение в один или несколько целевых файлов. Всё поведение определяется декларативно в простом YAML-файле конфигурации, обычно называемом <code>devsyringe.yaml</code>.</p>
+<p>Думайте об этом как об универсальном адаптере между динамическим выводом CLI-инструментов и статическим текстом ваших файлов. Он создан для сценариев, где более тяжёлые решения являются избыточными или просто не подходят. Настоящая магия заключается в автоматизации без участия рук; вы определяете правила один раз, и с этого момента одна команда поддерживает всё в синхронизации. Это клей позволяющий связывать между собой различные этапы любого пайплайна.</p>
+
+<h2 id="практические-сценарии-использования-и-применения">
+  <a class="link" href="#%d0%bf%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d1%87%d0%b5%d1%81%d0%ba%d0%b8%d0%b5-%d1%81%d1%86%d0%b5%d0%bd%d0%b0%d1%80%d0%b8%d0%b8-%d0%b8%d1%81%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d0%bd%d0%b8%d1%8f-%d0%b8-%d0%bf%d1%80%d0%b8%d0%bc%d0%b5%d0%bd%d0%b5%d0%bd%d0%b8%d1%8f">
+    #
+  </a>
+  Практические сценарии использования и применения
+</h2>
+
+<p>Давайте выйдем за рамки абстрактных концепций и посмотрим на практические, мощные сценарии использования, которые избавляют вас от утомительной ручной работы. Паттерн универсален — любая CLI-команда, которая выводит значение, нужное вам в файле, является идеальным кандидатом для автоматизации.</p>
+<p><strong>Классическая автоматизация туннеля.</strong><br>
+При разработке веб-приложений вам часто нужно открывать ваш локальный сервер для интернета. Инструменты вроде <code>localtunnel</code> или <code>serveo</code> генерируют уникальные, случайные URL, которые должны быть настроены и в вашем frontend, и в backend коде. Вот как Devsyringe обрабатывает это автоматически:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">serums</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">localtunnel</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l">lt --port 8080</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">mask</span><span class="p">:</span><span class="w"> </span><span class="l">https://[a-z0-9\-]+\.loca\.lt</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">targets</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">env_file</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l">./.env</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">clues</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;API_BASE_URL&#34;</span><span class="p">]</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">frontend_config</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l">./src/config.js</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">clues</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;API_URL&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;const&#34;</span><span class="p">]</span><span class="w">
+</span></span></span></code></pre></div><p>Эта конфигурация определяет полный workflow: выполнить команду туннеля, извлечь URL с помощью regex и внедрить его как в <code>.env</code> файл, так и в JavaScript конфигурацию. Весь процесс сводится к одной команде: <code>dsy inject</code>.</p>
+<p><strong>Динамическая документация и автоматизация резюме.</strong><br>
+Вот более сложный use case: поддержание технической документации или резюме, сгенерированных в LaTeX, в актуальном состоянии с live-статистикой. Представьте, что ваш файл résumé.tex содержит строку вроде: <code>\newcommand{\githubstars}{427}</code></p>
+<p>С Devsyringe вы можете автоматически заполнять это вашей текущей статистикой с GitHub:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">serums</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">github_stats</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l">curl -s &#34;https://api.github.com/users/yourusername/repos&#34; | jq &#39;reduce .[] as $repo (0; . + $repo.stargazers_count)&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">mask</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;(\d+)&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">targets</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">resume</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l">./resume.tex</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">clues</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;githubstars&#34;</span><span class="p">]</span><span class="w">
+</span></span></span></code></pre></div><p>Эта конфигурация вызывает псевдо GitHub API, извлекает общее количество звёзд и обновляет исходный файл LaTeX. Ваше резюме поддерживает точную, актуальную статистику без ручного вмешательства — идеально для заявок на работу или обновлений портфолио. А ведь затем можно настроить CI для регулярного обновления с каждым пушем, если вы используете репозиторий для резюме.</p>
+<p><strong>Продвинутое управление инфраструктурой.</strong><br>
+Для более сложных setup&rsquo;ов Devsyringe отлично подходит для автоматизации инфраструктуры. Рассмотрим эти сценарии:</p>
+<ul>
+<li>Получение свежих учётных данных БД из HashiCorp Vault и их внедрение в свойства приложения.</li>
+<li>Получение текущих endpoint&rsquo;ов развёртывания из service discovery и обновление конфигураций API gateway.</li>
+<li>Получение IP-адресов инфраструктуры от облачных провайдеров и обновление правил security groups.</li>
+<li>Извлечение метаданных сборки из CI-систем и обновление манифестов развёртывания.</li>
+</ul>
+<p>Паттерн остаётся такой же: команда  извлечение вывода  внедрение в файл. Эта простота делает его адаптируемым к бесчисленным сценариям автоматизации. Если вам нужно конкретное значение — нет проблем, используйте: <code>echo '&lt;my-value&gt;'</code> в качестве команды, devsyringe сделает всё остальное сам.</p>
+
+<h2 id="техническая-архитектура-и-реализация">
+  <a class="link" href="#%d1%82%d0%b5%d1%85%d0%bd%d0%b8%d1%87%d0%b5%d1%81%d0%ba%d0%b0%d1%8f-%d0%b0%d1%80%d1%85%d0%b8%d1%82%d0%b5%d0%ba%d1%82%d1%83%d1%80%d0%b0-%d0%b8-%d1%80%d0%b5%d0%b0%d0%bb%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f">
+    #
+  </a>
+  Техническая архитектура и реализация
+</h2>
+
+<p>Хотя концепция Devsyringe проста, создание надёжного CLI-инструмента требует тщательной архитектуры. Проект использует сильные стороны Go для конкурентной обработки и кроссплатформенной совместимости, сохраняя простоту и надёжность.</p>
+<p><strong>Структура проекта и шаблоны проектирования.</strong><br>
+Архитектурная элегантность devsyringe заключается в намеренном использовании <strong>Декоратора (Decorator Pattern)</strong>, который отражает многослойную структуру “капусты” — каждый “лист” оборачивает ядро, добавляя функциональность, сохраняя целостность внутренних слоёв. Этот паттерн является основополагающим для дизайна инструмента: низкоуровневые компоненты остаются в блаженном неведении о слоях выше них, обеспечивая модульность и разделение ответственности.</p>
+<p>Крайне важно, что эта философия расширяется за пределы внутренней архитектуры инструмента до его взаимодействия с вашими проектами. Devsyringe работает как <strong>невидимый декоратор</strong> для вашей кодовой базы. Ваше приложение остаётся полностью unaware о его присутствии — не требуется специальных импортов, хуков или изменений в вашем коде. Он просто обновляет статические файлы на диске, и ваш проект запускается именно так, как и раньше, просто с новыми значениями на месте. Это автоматизация, которая ощущается как магия, потому что не оставляет следов своего присутствия.</p>
+<p>Этот подход обеспечивает бесшовную интеграцию в любой workflow. Используете ли вы его локально для управления URL туннелей или в CI/CD для внедрения секретов времени сборки, devsyringe улучшает вашу среду, не изменяя её фундаментальное поведение. Ваши конфигурационные файлы остаются валидными, ваши процессы сборки неизменными, и ваша ментальная модель неизменной — всё это при получении мощности внедрения динамических значений.</p>
+<p>Кодовая база devsyringe следует стандартным соглашениям Go с чётким разделением ответственности:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">│── cmd
+</span></span><span class="line"><span class="cl">│   └── dsy
+</span></span><span class="line"><span class="cl">│       └── main.go
+</span></span><span class="line"><span class="cl">└── internal
+</span></span><span class="line"><span class="cl">    ├── cli
+</span></span><span class="line"><span class="cl">    │   ├── commands.go
+</span></span><span class="line"><span class="cl">    │   └── tui
+</span></span><span class="line"><span class="cl">    │       └── tui.go
+</span></span><span class="line"><span class="cl">    ├── config
+</span></span><span class="line"><span class="cl">    │   └── config.go
+</span></span><span class="line"><span class="cl">    ├── process
+</span></span><span class="line"><span class="cl">    │   ├── process.go
+</span></span><span class="line"><span class="cl">    │   └── procmanager.go
+</span></span><span class="line"><span class="cl">    └── utils
+</span></span><span class="line"><span class="cl">        └── utils.go
+</span></span></code></pre></div><p>Такая организация делает кодовую базу доступной для обслуживания и тестирования, разделяя логические компоненты.</p>
+<p><strong>Ключевые технические решения.</strong><br>
+Реализация делает несколько вдумчивых выборов, которые улучшают надёжность и пользовательский опыт:</p>
+<p>Фреймворк Cobra CLI обеспечивает профессиональную структуру команд, автоматическую генерацию справки и завершение shell. TUI интерфейс, предлагает мониторинг процессов в реальном времени, запущенных devsyringe:<br>
+<img
+  src="/images/demo-devsyringe.gif"
+  alt="Illustration for Devsyringe: Хватит копипастить динамические значения"
+  class="hc-image" style="width:700px"
+  loading="lazy"
+  decoding="async"
+/>
+
+Система управления процессами использует goroutines и channels для конкурентного выполнения команд и захвата вывода. Внедрение в файлы использует простое pattern matching вместо сложного парсинга, делая его универсально применимым к любому текстовому формату.</p>
+<p><strong>Надёжная обработка ошибок и валидация.</strong><br>
+Инструмент включает всестороннюю проверку ошибок на каждом этапе: валидация конфигурации, выполнение команды, парсинг вывода и файловые операции. Смысловые сообщения об ошибках направляют пользователей к разрешению проблем, а не загадочно завершаются сбоем.</p>
+
+<h2 id="дистрибуция-и-кроссплатформенная-совместимость">
+  <a class="link" href="#%d0%b4%d0%b8%d1%81%d1%82%d1%80%d0%b8%d0%b1%d1%83%d1%86%d0%b8%d1%8f-%d0%b8-%d0%ba%d1%80%d0%be%d1%81%d1%81%d0%bf%d0%bb%d0%b0%d1%82%d1%84%d0%be%d1%80%d0%bc%d0%b5%d0%bd%d0%bd%d0%b0%d1%8f-%d1%81%d0%be%d0%b2%d0%bc%d0%b5%d1%81%d1%82%d0%b8%d0%bc%d0%be%d1%81%d1%82%d1%8c">
+    #
+  </a>
+  Дистрибуция и кроссплатформенная совместимость
+</h2>
+
+<p>Инструмент полезен только если его легко установить. Devsyringe использует современные инструменты Go для предоставления бесшовной установки на всех основных платформах.</p>
+<p><strong>Автоматизированные сборки с Goreleaser.</strong><br>
+Проект использует Goreleaser для автоматизации процесса релиза, генерируя: Кроссплатформенные бинарники для macOS и Linux, Поддержку пакетных менеджеров (Homebrew, AUR), Пакеты Debian и RPM в <a href="https://github.com/alchemmist/devsyringe/releases">GitHub releases</a>
+ с контрольными суммами и подписями. Поддержка Windows уже в <a href="https://github.com/alchemmist/devsyringe/issues/10">бэклоге</a>
+.</p>
+<p><strong>Простота установки.</strong> Пользователи могут установить через несколько каналов. Для Go-разработчиков:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">go install github.com/alchemmist/devsyringe/cmd/dsy@latest
+</span></span></code></pre></div><p>Для пользователей macOS:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">brew install devsyringe
+</span></span></code></pre></div><p>Для пользователей Arch Linux:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">paru -S devsyringe
+</span></span></code></pre></div><p>Этот многоканальный подход гарантирует, что инструмент доступен разработчикам независимо от их предпочитаемого окружения.</p>
+
+<h2 id="почему-devsyringe-изменит-ваш-workflow">
+  <a class="link" href="#%d0%bf%d0%be%d1%87%d0%b5%d0%bc%d1%83-devsyringe-%d0%b8%d0%b7%d0%bc%d0%b5%d0%bd%d0%b8%d1%82-%d0%b2%d0%b0%d1%88-workflow">
+    #
+  </a>
+  Почему devsyringe изменит ваш workflow
+</h2>
+
+<p>Ценность devsyringe проявляется после первого раза, когда вы используете его по-настоящему. Тот момент, когда вы понимаете, что больше никогда не будете вручную обновлять URL туннеля в нескольких файлах. Когда ваша документация автоматически остаётся актуальной с версиями вашего API. Когда ваше резюме обновляется само с вашими последними достижениями.</p>
+<p>Дело не только в сэкономленном времени — хотя оно накапливается удивительно быстро. Дело в поддержании состояния потока и устранении маленьких раздражений, которые накапливаются в течение сессии разработки. Вы можете быстро “заткнуть” любое значение через devsyringe, чтобы продолжить разработку, не отвлекаясь на лишнее.</p>
+<p>Кривая обучения намеренно пологая. YAML-конфигурация простая, команды интуитивные, а обратная связь моментальная. Вы можете перейти от установки к решению реальных проблем менее чем за пять минут.</p>
+
+<h2 id="начало-работы-и-следующие-шаги">
+  <a class="link" href="#%d0%bd%d0%b0%d1%87%d0%b0%d0%bb%d0%be-%d1%80%d0%b0%d0%b1%d0%be%d1%82%d1%8b-%d0%b8-%d1%81%d0%bb%d0%b5%d0%b4%d1%83%d1%8e%d1%89%d0%b8%d0%b5-%d1%88%d0%b0%d0%b3%d0%b8">
+    #
+  </a>
+  Начало работы и следующие шаги
+</h2>
+
+<p>Готовы устранить ручное обновление файлов из вашего workflow? Установка проста:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">go install github.com/alchemmist/devsyringe/cmd/dsy@latest
+</span></span></code></pre></div><p>Посетите GitHub <a href="https://github.com/alchemmist/devsyringe">репозиторий</a>
+ для полной документации, примеров и исходного кода. <code>README</code> содержит практические примеры, которые вы можете моментально адаптировать для ваших практических кейсов.</p>
+<p>Подумайте, где в вашем workflow вы всё ещё копируете значения между терминалом и редактором. Это ваша отправная точка. Будь то URL туннелей, API-ключи, номера версий или статистика — devsyringe, вероятно, может это автоматизировать.</p>
+]]></content:encoded><category>tools</category></item></channel></rss>

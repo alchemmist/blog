@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>alchemmist — Teaches</title><link>https://alchemmist.xyz/teach/</link><description>Последние записи в блоге alchemmist</description><generator>Hugo 0.169.0</generator><language>en</language><atom:link href="https://alchemmist.xyz/teach/index.xml" rel="self" type="application/rss+xml"/><lastBuildDate>Mon, 01 Jan 0001 00:00:00 +0000</lastBuildDate><item><title>Individual education</title><link>https://alchemmist.xyz/teach/individual-education/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><dc:creator>alchemmist</dc:creator><guid>https://alchemmist.xyz/teach/individual-education/</guid><content:encoded></content:encoded></item><item><title>EOSP</title><link>https://alchemmist.xyz/teach/eosp/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><dc:creator>alchemmist</dc:creator><guid>https://alchemmist.xyz/teach/eosp/</guid><description> Engineering Open Source Projects Practice-driven course, designed by Anton Grishin, that was started in winter 2026 for high school students. The lectures are given in Russian, but all materials are available in English. Educational project created with CPM and CU .
+On this page, all course materials will be collected.
+List of articles that will be helpful for the course.
+The curriculum of the course.
+Slide decks were created with Slidev . The syllabus was compiled with LaTeX (texlive ).</description><content:encoded><![CDATA[
+<h1 id="engineering-open-source-projects">
+  <a class="link-h1" href="#engineering-open-source-projects">
+    Engineering Open Source Projects
+  </a>
+</h1>
+
+<blockquote class="markdown-blockquote">
+  <p>Practice-driven course, designed by Anton Grishin, that was started in winter 2026 for high school students. The lectures are given in Russian, but all materials are available in English. Educational project created with <a href="https://%d1%86%d0%bf%d0%bc.%d1%80%d1%84">CPM</a>
+ and <a href="https://cu.ru">CU</a>
+.</p>
+
+</blockquote>
+<p>On this page, all course materials will be collected.</p>
+<p><a href="/tags/eosp/">List</a>
+ of <strong>articles</strong> that will be helpful for the course.</p>
+<p>The <a href="https://alchemmist.github.io/eosp/curriculum/">curriculum</a>
+ of the course.</p>
+<p>Slide decks were created with <a href="https://sli.dev">Slidev</a>
+. The syllabus was compiled with LaTeX (<a href="https://www.tug.org/texlive/">texlive</a>
+).</p>
+<p>All sources can be found in the <a href="https://github.com/alchemmist/eosp"><code>alchemmist/eosp</code></a>
+ GitHub repository.</p>
+<p>Videos will be available on <a href="https://www.youtube.com/playlist?list=PLulYQxU2TA-WXzrODjuxnQlOepIUW85Sc">YouTube</a>
+.</p>
+<p>All photo and video materials used in the slides were taken from public websites. If you believe that a mistake was made, please don’t hesitate to <a href="mailto:anton.ingrish@gmail.com">email</a>
+ me or simply <a href="https://github.com/alchemmist/eosp/issues/new">submit</a>
+ a ticket with the necessary report.</p>
+]]></content:encoded></item></channel></rss>
